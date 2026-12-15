@@ -16,6 +16,9 @@ NET=${1:?network: onyx, main or local}
 KEY=${2:?gnokey key name}
 PART=${3:-all}
 GNOKEY=${GNOKEY:-gnokey}
+# Optional: KEYHOME=<dir> for another keyring, PWSTDIN=1 to read the passphrase from stdin.
+KH=${KEYHOME:+-home $KEYHOME}
+PW=${PWSTDIN:+-insecure-password-stdin}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 
 case "$NET" in
@@ -25,7 +28,7 @@ case "$NET" in
   *) echo "unknown network $NET" >&2; exit 1 ;;
 esac
 
-ADDR=$($GNOKEY list | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
+ADDR=$($GNOKEY list $KH | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
 [ -n "$ADDR" ] || { echo "no key named $KEY (create one with: gnokey add $KEY)" >&2; exit 1; }
 CORE=gno.land/r/$ADDR/shura
 WALL=$CORE/wall
@@ -40,13 +43,13 @@ cp "$ROOT"/gno/shura/wall/*.gno "$ROOT"/gno/shura/wall/gnomod.toml "$BUILD/wall/
 rm -f "$BUILD"/*/*_test.gno
 sed -i "s#gno.land/r/dev/shura#gno.land/r/$ADDR/shura#g" "$BUILD"/*/*.gno "$BUILD"/*/gnomod.toml
 
-tx() { $GNOKEY maketx "$@" -gas-fee 10000000ugnot -broadcast -chainid "$CHAIN" -remote "$RPC" "$KEY"; }
+tx() { $GNOKEY maketx "$@" -gas-fee 10000000ugnot -broadcast -chainid "$CHAIN" -remote "$RPC" $KH $PW "$KEY"; }
 
 if [ "$PART" != wall ]; then
-  tx addpkg -pkgdir "$BUILD/shura" -pkgpath "$CORE" -gas-wanted 80000000 -max-deposit 30000000ugnot
+  tx addpkg -pkgdir "$BUILD/shura" -pkgpath "$CORE" -gas-wanted 200000000 -max-deposit 30000000ugnot
 fi
 if [ "$PART" != core ]; then
-  tx addpkg -pkgdir "$BUILD/wall" -pkgpath "$WALL" -gas-wanted 50000000 -max-deposit 10000000ugnot
+  tx addpkg -pkgdir "$BUILD/wall" -pkgpath "$WALL" -gas-wanted 80000000 -max-deposit 10000000ugnot
 fi
 
 cat <<EOF
