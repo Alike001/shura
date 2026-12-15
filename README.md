@@ -6,8 +6,9 @@
 
 | | Link |
 |---|---|
-| Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura) |
-| Demo app (the Wall) | [`.../shura/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/wall) |
+| **Web app** (any phone, signs with Adena) | **https://alike001.github.io/shura/** |
+| Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1) |
+| Demo app (the Wall) | [`.../shura/v1/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall) |
 | Mainnet | coming with the final GNOT batch |
 
 ## The problem
@@ -38,6 +39,7 @@ Rules enforced in code, each covered by a test:
 | Nobody judges their own content or a report they made. | Recusal. |
 | Appeals go to members who did not vote the first time, and need the full quorum. | A real second look. |
 | Rooms move forward only: Solo, then Council, then Open. | An owner cannot take power back (#3020). |
+| Every report cites the room's written rules; rules freeze once a room is Open. | Principled decisions. |
 | Every report, vote, note and decision is public, with its block height. | Accountability. |
 | Each member has a public report card, including hide votes later overturned on appeal. | The moderators are watched too. |
 
@@ -79,12 +81,16 @@ func main(cur realm) {
 
 ## Use it from any device
 
-There is no app to install. Shura is its own gno.land pages: plain server-rendered pages that load on any phone. Voting, appealing, replying and posting are forms on those pages, signed with Adena, or by copying the `gnokey` command gnoweb shows.
+**The web app** ([alike001.github.io/shura](https://alike001.github.io/shura/)) is one static page: no install, no build step, no server. It reads the chain directly through the public RPC and the realm's JSON API, and signs with Adena. Every case is a case file with a stamp (red *hidden*, green *kept*, amber *under review*), the votes fill **council seats**, and every step is on a **docket**.
 
-| Page | Path |
+![The web app](docs/screens/web-home.png)
+
+**gno.land itself** is the fallback: the realm renders its own pages, and voting, appealing, replying and posting are forms on those pages. Without Adena, the web app opens gno.land's form for the same action.
+
+| gnoweb page | Path |
 |---|---|
 | Home: cases waiting for a vote, rooms, start a room | `/r/.../shura` |
-| Room: how it decides, cases, members and report cards, history, join | `/r/.../shura:room/tavern` |
+| Room: rules, live transparency report, cases, members and report cards, history, join | `/r/.../shura:room/tavern` |
 | Case: what was reported, votes with notes, appeal, timeline | `/r/.../shura:case/1` |
 | Integration guide | `/r/.../shura:guide` |
 
@@ -97,7 +103,9 @@ Shura follows the moderation constitution Jae Kwon wrote for his own app, [`kour
 ```
 gno/shura/          core realm: rooms, cases, votes, appeals, read API, boards2 adapter, pages
 gno/shura/wall/     demo app and reference integration
-gno/shura/filetests 11 tests: full lifecycle, every recusal rule, appeals quorum, boards2
+web/                the web app (static: index.html, style.css, app.js)
+scripts/launch.sh   one-shot launch: deploy, open the tavern room with its rules
+gno/shura/filetests 13 tests: full lifecycle, every recusal rule, appeals quorum, boards2
 scripts/deploy.sh   deploy to onyx, mainnet or a local node under your address
 scripts/seed-local.sh  demo scene for a local gnodev node
 ```

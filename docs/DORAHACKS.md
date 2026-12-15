@@ -5,9 +5,10 @@
 **Tagline (one line):** No one decides alone: community moderation any Gno app can plug in.
 
 **Deployment (put at the top of Details):**
-- Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura
-- Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/wall
+- Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1
+- Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall
 - Mainnet: added after the final GNOT batch
+- **Web app: https://alike001.github.io/shura/**
 - Code: https://github.com/Alike001/shura
 
 **Details:**
@@ -25,7 +26,9 @@ Rules enforced in code and covered by tests:
 
 Any realm integrates in three lines (Flag, IsHidden, Notice). The Wall is a live reference app. For boards2, Shura implements boards.Permissions: a flag opens a case and boards2's own hide action is held inside Shura until the room votes to hide. We proved this across separate transactions on a real node, and test it against the real boards2 code.
 
-No app to install: Shura is its own gno.land pages, and voting and appealing are forms on those pages, signed with Adena. It works on any phone.
+Every room publishes written rules (reports cite one; rules freeze once a room is Open) and a live transparency report: cases, hidden, kept, appeals won, average time to decide.
+
+The web app is one static page with no install and no server: it reads the chain through the realm's JSON API and signs with Adena. Cases look like case files with a stamp, votes fill council seats, and every step is on a docket. gno.land's own pages work too, as a fallback on any device.
 
 No tokens, no stakes: moderation never touches funds.
 
