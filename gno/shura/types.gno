@@ -77,6 +77,7 @@ type Room struct {
 	Quorum  int // votes on one side needed to decide (1 in Solo)
 	Created int64
 	Rules   []string // the room's rulebook; reports cite a rule by number
+	Vouches int      // vouches a newcomer to an Open room needs before voting (0: none)
 
 	members *avl.Tree // address string -> *Member
 	cases   []int     // case IDs, oldest first
@@ -93,6 +94,10 @@ type Member struct {
 	Hides      int // first-stage votes to hide
 	Overturned int // hide votes later reversed on appeal
 	Upheld     int // hide votes confirmed on appeal
+
+	Pending  bool      // joined an Open room and still needs vouches to vote
+	Vouchers []address // members who vouched for this one
+	Gave     int       // vouches this member gave
 }
 
 // Case is one report, its decision and its appeal.

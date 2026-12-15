@@ -155,7 +155,12 @@ func Join(cur realm, room string) {
 		panic("you are already a member")
 	}
 	r.addMember(caller)
-	r.note(caller, "Joined")
+	if r.Vouches > 0 {
+		r.member(caller).Pending = true
+		r.note(caller, "Joined; can vote after "+strconv.Itoa(r.Vouches)+" vouch(es) from members")
+	} else {
+		r.note(caller, "Joined")
+	}
 	chain.Emit("MemberJoined", "room", r.Name, "member", caller.String())
 }
 

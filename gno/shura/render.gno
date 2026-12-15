@@ -125,7 +125,11 @@ func renderRoom(name string) string {
 		b.WriteString("> [!NOTE]\n> This room is a **Council**: the owner appoints members, and " + strconv.Itoa(r.Quorum) + " matching votes decide. ")
 		b.WriteString("Members never judge their own content or a report they made.\n\n")
 	case Open:
-		b.WriteString("> [!TIP]\n> This room is **Open**: anyone can join and vote. " + strconv.Itoa(r.Quorum) + " matching votes decide. ")
+		if r.Vouches > 0 {
+			b.WriteString("> [!TIP]\n> This room is **Open**: anyone can join. Newcomers vote after " + strconv.Itoa(r.Vouches) + " vouch(es) from members, so one person can't vote with many addresses. " + strconv.Itoa(r.Quorum) + " matching votes decide. ")
+		} else {
+			b.WriteString("> [!TIP]\n> This room is **Open**: anyone can join and vote. " + strconv.Itoa(r.Quorum) + " matching votes decide. ")
+		}
 		b.WriteString("Members never judge their own content or a report they made.\n\n")
 		b.WriteString("<gno-form exec=\"Join\">\n<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n</gno-form>\n\n")
 	}
@@ -168,13 +172,30 @@ func renderRoom(name string) string {
 
 	b.WriteString("## Members\n\n")
 	b.WriteString("Every member's record is public. *Overturned* counts hide votes that an appeal later reversed.\n\n")
-	b.WriteString("| Member | Votes | Hid | Overturned |\n|---|---|---|---|\n")
+	b.WriteString("| Member | Votes | Hid | Overturned | Vouched by |\n|---|---|---|---|---|\n")
+	pending := 0
 	r.members.Iterate("", "", func(_ string, v any) bool {
 		m := v.(*Member)
-		b.WriteString(ufmt.Sprintf("| %s | %d | %d | %d |\n", who(m.Addr), m.Votes, m.Hides, m.Overturned))
+		by := ""
+		for i, x := range m.Vouchers {
+			if i > 0 {
+				by += ", "
+			}
+			by += who(x)
+		}
+		if m.Pending {
+			pending++
+			by += ufmt.Sprintf(" *(needs %d more to vote)*", r.Vouches-len(m.Vouchers))
+		}
+		b.WriteString(ufmt.Sprintf("| %s | %d | %d | %d | %s |\n", who(m.Addr), m.Votes, m.Hides, m.Overturned, by))
 		return false
 	})
 	b.WriteString("\n")
+	if pending > 0 {
+		b.WriteString("**Vouch for a newcomer** you know is a real, separate person. Your vouch stays on your record.\n\n<gno-form exec=\"Vouch\">\n")
+		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		b.WriteString("<gno-input name=\"member\" placeholder=\"g1... address\" required=\"true\" />\n</gno-form>\n\n")
+	}
 
 	b.WriteString("<gno-details summary=\"Room history\">\n\n")
 	writeEntries(&b, r.history, true)
@@ -188,6 +209,9 @@ func renderRoom(name string) string {
 		b.WriteString("**Add a member**\n\n<gno-form exec=\"AddMember\">\n")
 		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
 		b.WriteString("<gno-input name=\"member\" placeholder=\"g1... address\" required=\"true\" />\n</gno-form>\n\n")
+		b.WriteString("**Vouches newcomers need before voting** (0 to 3; freezes when the room opens)\n\n<gno-form exec=\"SetVouches\">\n")
+		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		b.WriteString("<gno-input name=\"n\" type=\"number\" placeholder=\"vouches (now " + strconv.Itoa(r.Vouches) + ")\" required=\"true\" />\n</gno-form>\n\n")
 		b.WriteString("**Move the room forward** (it never moves back)\n\n<gno-form exec=\"Graduate\">\n")
 		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
 		if r.Mode == Solo {
@@ -246,6 +270,12 @@ func renderCase(id int) string {
 	b.WriteString(ufmt.Sprintf("Hide **%d** · Keep **%d** · **%d** matching votes decide\n\n",
 		count(c.First, "hide"), count(c.First, "keep"), need))
 	writeBallots(&b, c.First)
+
+	// Precedent.
+	if prec, ph, ps := r.precedent(c, 5); len(prec) > 0 {
+		b.WriteString(ufmt.Sprintf("## Precedent\n\nEarlier, under rule %d, this room hid **%d** and kept **%d**:\n\n", c.Rule, ph, ps))
+		writeCaseList(&b, prec, false)
+	}
 
 	// Appeal.
 	if c.AppealBy != "" {

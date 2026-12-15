@@ -225,6 +225,9 @@ func (r *Room) assertCanJudge(c *Case, a address, appeal bool) {
 	if !r.isMember(a) {
 		panic("only members of " + r.Name + " can vote")
 	}
+	if !r.canVote(a) {
+		panic("you need " + strconv.Itoa(r.Vouches) + " vouch(es) from members of " + r.Name + " before you can vote")
+	}
 	if c.Author != "" && a == c.Author {
 		panic("you cannot judge your own content")
 	}
@@ -248,7 +251,7 @@ func (r *Room) canJudge(c *Case, a address) bool {
 	if r.Mode == Solo {
 		return a == r.Owner
 	}
-	if !r.isMember(a) || (c.Author != "" && a == c.Author) || c.isReporter(a) {
+	if !r.canVote(a) || (c.Author != "" && a == c.Author) || c.isReporter(a) {
 		return false
 	}
 	return !appeal || !votedIn(c.First, a)
@@ -275,7 +278,7 @@ func (r *Room) eligibleForAppeal(c *Case) int {
 	n := 0
 	r.members.Iterate("", "", func(_ string, v any) bool {
 		m := v.(*Member)
-		if m.Addr != c.Author && !c.isReporter(m.Addr) && !votedIn(c.First, m.Addr) {
+		if !m.Pending && m.Addr != c.Author && !c.isReporter(m.Addr) && !votedIn(c.First, m.Addr) {
 			n++
 		}
 		return false

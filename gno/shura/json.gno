@@ -98,6 +98,35 @@ func apiQueue(a address) string {
 		}
 	}
 	b.close(']')
+	b.key("pendingIn").open('[')
+	for _, name := range roomOrder {
+		if r := mustRoom(name); r.isMember(a) && !r.canVote(a) {
+			b.str(name)
+		}
+	}
+	b.close(']')
+	b.key("canVouch").open('[')
+	n = 0
+	for _, name := range roomOrder {
+		r := mustRoom(name)
+		if !r.canVote(a) {
+			continue
+		}
+		r.members.Iterate("", "", func(_ string, v any) bool {
+			m := v.(*Member)
+			if m.Pending && m.Addr != a && !hasAddr(m.Vouchers, a) && n < 20 {
+				b.open('{')
+				b.key("room").str(name)
+				b.key("address").str(m.Addr.String())
+				b.key("vouchers").num(int64(len(m.Vouchers)))
+				b.key("needed").num(int64(r.Vouches))
+				b.close('}')
+				n++
+			}
+			return false
+		})
+	}
+	b.close(']')
 	b.close('}')
 	return b.String()
 }
@@ -112,6 +141,7 @@ func roomJSON(r *Room, full bool) string {
 	b.key("quorum").num(int64(r.Quorum))
 	b.key("created").num(r.Created)
 	b.key("members").num(int64(r.members.Size()))
+	b.key("vouches").num(int64(r.Vouches))
 	b.key("rules").open('[')
 	for _, rule := range r.Rules {
 		b.str(rule)
@@ -139,6 +169,13 @@ func roomJSON(r *Room, full bool) string {
 			b.key("hides").num(int64(m.Hides))
 			b.key("overturned").num(int64(m.Overturned))
 			b.key("upheld").num(int64(m.Upheld))
+			b.key("pending").boolean(m.Pending)
+			b.key("gave").num(int64(m.Gave))
+			b.key("vouchers").open('[')
+			for _, v := range m.Vouchers {
+				b.str(v.String())
+			}
+			b.close(']')
 			b.close('}')
 			return false
 		})
@@ -201,6 +238,16 @@ func caseJSON(c *Case, full bool) string {
 			ballotJSON(&b, v)
 		}
 		b.close(']')
+		prec, ph, ps := r.precedent(c, 5)
+		b.key("precedent").open('{')
+		b.key("hidden").num(int64(ph))
+		b.key("shown").num(int64(ps))
+		b.key("cases").open('[')
+		for _, o := range prec {
+			b.raw(caseJSON(o, false))
+		}
+		b.close(']')
+		b.close('}')
 		b.key("timeline").open('[')
 		for _, e := range c.Timeline {
 			entryJSON(&b, e)
@@ -368,4 +415,13 @@ func quote(s string) string {
 	}
 	sb.WriteByte('"')
 	return sb.String()
+}
+
+func hasAddr(list []address, a address) bool {
+	for _, x := range list {
+		if x == a {
+			return true
+		}
+	}
+	return false
 }
