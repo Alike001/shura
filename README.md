@@ -12,6 +12,7 @@ On most apps, one person can make your post disappear and you can't appeal. With
 | Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
 | Demo app that uses it (the Wall) | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
 | Every demo transaction, with GnoScan links | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| **Demo video** (3 min) | https://youtu.be/WS7jH8enPMU |
 | Mainnet | added with the final GNOT batch |
 
 ## Try it in 60 seconds
@@ -172,8 +173,56 @@ scripts/seed-demo.sh   demo cases (team accounts), logs every transaction hash
 scripts/evidence.py    turns that log into docs/EVIDENCE.md with GnoScan links
 gno/shura/filetests 17 tests: full lifecycle, every recusal rule, appeals quorum, boards2
 scripts/deploy.sh   deploy to onyx, mainnet or a local node under your address
+scripts/local.sh    run everything on your machine: local node, test keys, demo scene, web app
 scripts/seed-local.sh  demo scene for a local gnodev node
 ```
+
+## Run it on your own machine
+
+Everything runs locally too: a local Gno node with both realms, five test accounts, the demo cases, and the web app pointed at it. No wallet and no tokens needed.
+
+**1. Install the Gno tools (once).** You need Go 1.23+ and git.
+
+```sh
+git clone https://github.com/gnolang/gno.git ~/gno
+cd ~/gno && make install                         # installs gnokey (and gno)
+cd contribs/gnodev && make install               # installs gnodev
+export GNOROOT=~/gno PATH=$PATH:$(go env GOPATH)/bin
+```
+
+**2. Start Shura locally.**
+
+```sh
+git clone https://github.com/Alike001/shura.git && cd shura
+scripts/local.sh
+```
+
+The script:
+- creates five throwaway test keys (`test1`, `alice`, `bob`, `carol`, `dave`) in `./.local-keys`, from gnodev's public test seed;
+- starts a local node with Shura and the Wall at `gno.land/r/dev/shura` and `gno.land/r/dev/shura/wall`;
+- seeds the demo scene: the `tavern` room with its rules, six Wall posts and three cases (one hidden then appealed, one kept, one under review);
+- serves the web app.
+
+**3. Open it.**
+
+| What | URL |
+|---|---|
+| Web app on your local chain | http://localhost:8080/?net=local |
+| gno.land's own pages for Shura | http://127.0.0.1:8888/r/dev/shura |
+| The Wall | http://127.0.0.1:8888/r/dev/shura/wall |
+
+**4. Act as the test users.** Each key's password is empty (press Enter). For example, dave votes to hide case #3, which is his second matching vote, so the case is decided:
+
+```sh
+gnokey maketx call -pkgpath gno.land/r/dev/shura -func Vote \
+  -args tavern -args 3 -args hide -args "Selling accounts breaks rule 3" \
+  -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast \
+  -chainid dev -remote 127.0.0.1:26657 -home .local-keys dave
+```
+
+Then try the rules: `carol` reported case #3, so the same vote as carol fails with *"you reported this, so you cannot judge it"*; as `bob`, the author, it fails with *"you cannot judge your own content"*. Every function is listed in the [reference](https://shura-xi.vercel.app/#/docs/reference).
+
+Press **Ctrl+C** to stop. The node is in memory, so the next run starts fresh.
 
 ## Run the tests
 

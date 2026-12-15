@@ -11,6 +11,7 @@
 - **Web app: https://shura-xi.vercel.app/** (try a practice case with no wallet: https://shura-xi.vercel.app/#/try)
 - On-chain evidence, every demo transaction with a GnoScan link: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md
 - Code: https://github.com/Alike001/shura
+- Demo video: https://youtu.be/WS7jH8enPMU
 
 **Details:**
 

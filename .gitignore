@@ -1,2 +1,3 @@
 .gotmp/
 *.log
+.local-keys/

@@ -24,7 +24,6 @@ call bob   $P Vote tavern 1 hide "Classic wallet-drainer pattern"
 call dave  $P Vote tavern 1 hide "Same link was posted on Discord as a scam"
 call alice $P Vote tavern 2 keep "Blunt, but it is an opinion, not abuse"
 call carol $P Vote tavern 2 keep ""
-call test1 $P Join tavern || true
 call carol $P Appeal tavern 1 "It was a joke between friends, nobody sent anything"
 call bob   $W Post "Selling my old account, DM me"
 call carol $W Report 6 3 "Selling an account"
