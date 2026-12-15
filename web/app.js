@@ -760,6 +760,7 @@ async function route(keep) {
     else if (page === "me") html = await (arg ? queueHTML(arg) : pageMe());
     else if (page === "build") html = pageBuild();
     else if (page === "try") html = pageTry();
+    else if (page === "docs") html = await pageDocs(arg);
     else if (page === "start") html = pageStart();
     else html = await pageHome();
     if (seq !== routeSeq) return; // a newer render started meanwhile
@@ -976,4 +977,44 @@ function pageStart() {
     <details><summary>Adena says "insufficient funds"</summary><p>Get test coins from the faucet (step 3), on the Onyx network.</p></details>
     <details><summary>My vote went through but I don't see it</summary><p>The page re-reads the chain a few seconds after each transaction. Every success message has a <i>View transaction</i> link to GnoScan.</p></details>
   </div>`;
+}
+
+// ---------- docs: MDX pages in web/docs, rendered with marked ----------
+
+const DOCS = [
+  ["Start here", [["introduction", "What is Shura?"], ["problem", "The problem"], ["how-it-works", "How it works"], ["quickstart", "Quickstart"]]],
+  ["Guides", [["communities", "Run a room"], ["integrate", "Plug it into your app"]]],
+  ["Under the hood", [["architecture", "Architecture"], ["reference", "Reference"], ["trust", "Fairness and safety"]]],
+  ["More", [["evidence", "Evidence"], ["faq", "FAQ"], ["roadmap", "Roadmap"]]],
+];
+const DOC_LIST = DOCS.flatMap(([, items]) => items);
+
+function loadMarked() {
+  if (window.marked) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.umd.js";
+    s.onload = ok; s.onerror = () => fail(new Error("Couldn't load the docs renderer. Check your connection."));
+    document.head.appendChild(s);
+  });
+}
+
+async function pageDocs(slug) {
+  slug = slug || "introduction";
+  const i = DOC_LIST.findIndex(([s]) => s === slug);
+  if (i < 0) slug = "introduction";
+  const [src] = await Promise.all([
+    fetch(`docs/${slug}.mdx`).then((r) => { if (!r.ok) throw new Error("No such page"); return r.text(); }),
+    loadMarked(),
+  ]);
+  const body = src.replace(/^---[\s\S]*?---\s*/, ""); // front matter
+  const html = window.marked.parse(body);
+  const k = DOC_LIST.findIndex(([s]) => s === slug);
+  const prev = DOC_LIST[k - 1], next = DOC_LIST[k + 1];
+  return `<div class="docs">
+    <aside class="docs-nav">${DOCS.map(([g, items]) => `<h4>${g}</h4>${items.map(([s, t]) => `<a href="#/docs/${s}" class="${s === slug ? "on" : ""}">${t}</a>`).join("")}`).join("")}
+      <p class="muted small" style="margin-top:1.4rem">These pages are MDX files in <a href="https://github.com/Alike001/shura/tree/main/web/docs" target="_blank" rel="noopener">web/docs</a>.</p></aside>
+    <article class="prose">${html}
+      <nav class="docs-pager">${prev ? `<a href="#/docs/${prev[0]}">← ${prev[1]}</a>` : "<span></span>"}${next ? `<a href="#/docs/${next[0]}">${next[1]} →</a>` : ""}</nav>
+    </article></div>`;
 }

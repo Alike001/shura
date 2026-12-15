@@ -1,0 +1,75 @@
+---
+title: Architecture
+description: Two realms, a read API, and a static web app. No server.
+---
+
+# Architecture
+
+```
+                 ┌───────────────────────────────────────────────┐
+                 │                 Gno.land chain                │
+                 │                                               │
+   people ──────▶│  gno.land/r/<owner>/shura/v2        (core)    │
+   (Adena or     │    rooms · cases · ballots · records          │
+    gnokey)      │    Report · Vote · Appeal · Reply · Vouch ... │
+                 │    IsHidden · Notice · StatusOf (for apps)    │
+                 │    Render: gnoweb pages + api/* JSON          │
+                 │          ▲                     ▲              │
+                 │   Flag() │ cross-realm call    │ BoardPolicy  │
+                 │          │                     │              │
+   people ──────▶│  .../shura/v2/wall    r/gnoland/boards2       │
+                 │  (demo app)           (via the adapter)       │
+                 └───────────────▲───────────────────────────────┘
+                                 │ vm/qrender over public RPC (read)
+                                 │ Adena DoContract (write)
+                 ┌───────────────┴───────────────┐
+                 │ Web app: index.html, app.js,  │
+                 │ style.css. Static, no backend │
+                 └───────────────────────────────┘
+```
+
+## The core realm
+
+One realm, `shura/v2`, holds everything. Its state:
+
+| Type | Holds |
+|---|---|
+| `Room` | name, about, owner, mode, quorum, rules, vouches; members, case IDs, the latest case per item, open reports per reporter, history |
+| `Member` | address, joined, votes, hides, overturned, upheld, pending, vouchers, vouches given |
+| `Case` | app path, item, link, excerpt, author, reporters, rule, reason, status, first-round ballots, appeal ballots, appeal, timeline; for boards2, the held action |
+| `Ballot` | who, choice, note, block |
+
+State lives in `avl.Tree`s keyed by room name, zero-padded case ID, and `app|item`, so lookups stay fast as it grows.
+
+## Who called? Interrealm security
+
+Shura uses Gno's interrealm model (`cur realm`, `cross(cur)`):
+
+- **People** call `Report`, `Vote`, `Appeal`, `Reply`, `Join`, `Vouch`... The caller is `cur.Previous().Address()`.
+- **Apps** call `Flag`. The app's identity is `cur.Previous().PkgPath()`, taken from the call itself. An app can only file cases about its own items, and a person can't pretend to be an app (`Report` refuses realm callers; `Flag` refuses users).
+
+## The boards2 adapter: holding an action
+
+When a board using `BoardPolicy` flags a thread, boards2 hands Shura a callback that would hide it. Shura stores that function inside the case and **runs it in a later transaction**, only if the room votes to hide. We verified on a real node that a closure stored by one realm and run later behaves correctly across blocks before building on it (see `docs/spike`), and test it against boards2's real code.
+
+## Two front doors
+
+1. **gnoweb pages**, rendered by the realm itself (`Render`): home, room, case, guide, with forms for every action. They work on any device, with nothing else to run.
+2. **The web app**: three static files on Vercel. It reads the chain through the public RPC by calling the realm's `api/*` render paths (`vm/qrender`), and signs with Adena (`DoContract`). There is no backend and no database: the chain is the database.
+
+## Versions and deployment
+
+Deployed packages are immutable, so each release gets a path: `shura/v1`, `shura/v2`... `scripts/launch.sh` deploys the core and the Wall under the deployer's address, waits for each to pass GPAS, and opens the tavern room. The web app reads the newest version and falls back to the previous one while a new release is rolling out.
+
+## Limits that keep it safe
+
+| Limit | Value |
+|---|---|
+| Quorum | 2 to 9 |
+| Members per room | 500 |
+| Rules per room | 10, 120 characters each |
+| Open reports per reporter per room | 3 |
+| Author replies per case | 3 |
+| Appeals per case | 1 |
+| Vouches a room can require | 0 to 3 |
+| Vouches one member can give per room | 10 |

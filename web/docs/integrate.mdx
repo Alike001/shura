@@ -1,0 +1,64 @@
+---
+title: Plug it into your app
+description: Three calls for any realm, and an adapter for boards2.
+---
+
+# Plug it into your app
+
+Your app keeps its content. Shura keeps the cases.
+
+## 1. Let people report
+
+Add a `Report` function to your realm that forwards to `shura.Flag`. Shura records **your realm's path** from the call itself, so nobody can file reports in your app's name.
+
+```go
+import "gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2"
+
+// rule is the number of the room rule it breaks (0 for "other").
+func Report(cur realm, id int, rule int, reason string) int {
+	p := mustGet(id)
+	return shura.Flag(cross(cur), "tavern", strconv.Itoa(id), p.Author,
+		p.Text, "/r/you/app:post/"+strconv.Itoa(id), cur.Previous().Address(), rule, reason)
+}
+```
+
+The arguments: room, your item ID, the author (so they can't judge it, and can appeal), a short excerpt for judges, a link back to the item, the reporter, the rule, the reason.
+
+## 2. Respect the decision
+
+```go
+if shura.IsHidden("tavern", myPath, id) {
+	out += shura.Notice("tavern", myPath, id) // links to the case
+} else {
+	out += post.Text
+}
+```
+
+`IsHidden` is true for *hidden*, *under appeal* and *upheld*. It's false for *under review*, *kept* and *restored*.
+
+## 3. Show the status (optional)
+
+- `shura.StatusOf(room, app, item)`: "", "Open", "Hidden", "Kept", "Appealed", "Restored" or "Upheld".
+- `shura.CaseOf(room, app, item)`: the case number, for links.
+- `shura.Rules(room)`: the rule list, for your report form.
+
+The [Wall](https://github.com/Alike001/shura/blob/main/gno/shura/wall/wall.gno) is a complete working example in under 200 lines.
+
+## boards2
+
+boards2 lets each board use any `boards.Permissions`. `shura.BoardPolicy` (callable by the room owner) returns one where the board owner keeps full control of the board's settings, and:
+
+- A **flag** opens a Shura case instead of hiding at once.
+- boards2's own hide action is **held** inside Shura and runs only if the room votes to hide.
+- Room members can flag and post. Everything else falls through to the board's normal permissions.
+
+A board owner installs it from a `gnokey maketx run` script, because a transaction can't carry an interface value:
+
+```go
+func main(cur realm) {
+	p := shura.BoardPolicy(cross(cur), "tavern", boardOwner)
+	boards2.SetPermissions(cross(cur), boardID, p)
+}
+```
+
+This is tested against boards2's real code, and we proved the held action survives across separate transactions on a live node before building it. boards2 can't un-hide yet, so a boards2 case that ends in *hide* is final there.

@@ -1,0 +1,54 @@
+---
+title: Run a room
+description: Create a room, write rules, add a council, open it.
+---
+
+# Run a room
+
+Anyone can create a room. Rooms are named with lowercase letters, numbers and dashes (3 to 24 characters).
+
+## 1. Create it (Solo)
+
+```
+NewRoom(name, about)
+```
+
+You own it and decide alone, and the room page says so publicly.
+
+## 2. Write the rules
+
+```
+SetRules(room, "No scams or phishing\nBe kind\nNo spam")
+```
+
+One rule per line, up to 10 rules of 120 characters. Numbering is stripped. Every report must cite a rule by number (or 0 for "other").
+
+## 3. Decide who votes
+
+- **Appoint a council:** `AddMember(room, address)` for each member, then `Graduate(room, "council", quorum)`. You need at least as many members as the quorum.
+- **Or open it:** `Graduate(room, "open", quorum)`. Anyone can then `Join`.
+
+The quorum is the number of matching votes that decide a case: 2 to 9.
+
+## 4. Protect an Open room (recommended)
+
+Before opening:
+
+```
+SetVouches(room, 1)   // newcomers need 1 vouch from a voting member
+```
+
+Voting members then call `Vouch(room, address)` for people they know. Without this, one person could join with many addresses.
+
+## What freezes
+
+When a room goes **Open**, its rules and vouch setting freeze, and it can never go back to Council or Solo. From then on, nobody owns its decisions.
+
+## Good settings
+
+| Community | Mode | Quorum | Vouches |
+|---|---|---|---|
+| A new app, its author moderating | Solo | 1 | 0 |
+| A small team or DAO | Council | 2 or 3 | 0 |
+| A public community | Open | 3 to 5 | 1 |
+| A large or targeted community | Open | 5 to 9 | 2 or 3 |

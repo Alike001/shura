@@ -1,0 +1,78 @@
+---
+title: How it works
+description: Rooms, cases, votes, appeals, precedent and vouches.
+---
+
+# How it works
+
+## Rooms
+
+A **room** is one moderation policy: its members, its written rules, and how many votes decide. Apps point at a room by name. The demo room is called `tavern`.
+
+A room moves through three modes, **only forward**:
+
+| Mode | Who decides | Why it exists |
+|---|---|---|
+| **Solo** | The owner alone, and the room says so publicly. | Every app starts somewhere. Even here, every decision is public. |
+| **Council** | Members the owner appointed. *m* matching votes decide (2 to 9). | A trusted group, before opening up. |
+| **Open** | Anyone who joins. *m* matching votes decide. | Community moderation. |
+
+Once a room is Open, its rules and its vouch setting freeze. The owner has no special power left.
+
+## The life of a case
+
+```
+  Post on an app
+       │  someone reports it, citing a rule
+       ▼
+  ┌──────────────┐   members vote hide / keep
+  │ UNDER REVIEW │──────────────────────────────┐
+  └──────────────┘                              │
+       │ m votes to hide                        │ m votes to keep
+       ▼                                        ▼
+  ┌──────────────┐                         ┌──────────┐
+  │    HIDDEN    │                         │   KEPT   │  (closed)
+  └──────────────┘                         └──────────┘
+       │ the author appeals, once
+       ▼
+  ┌──────────────┐   a fresh panel votes restore / uphold
+  │    APPEAL    │──────────────────────────────┐
+  └──────────────┘                              │
+       │ m votes to restore                     │ m votes to uphold
+       ▼                                        ▼
+  ┌──────────────┐                         ┌──────────┐
+  │   RESTORED   │  (shown again)          │  UPHELD  │  (stays hidden)
+  └──────────────┘                         └──────────┘
+```
+
+1. **Report.** Anyone reports an item and picks the rule it breaks, with a reason. The item stays visible. If someone else reports the same item, they join the same case.
+2. **Vote.** Members vote *hide* or *keep*, with an optional public note. When *m* votes match, the case is decided.
+3. **Reply.** The author can tell their side on the case, up to 3 times.
+4. **Appeal.** If hidden, the author can appeal once. Anyone who voted the first time sits out. The appeal needs the same *m* matching votes from fresh judges. If there aren't enough eligible members yet, the appeal waits, and the page asks people to join.
+
+## Who can vote
+
+- Members of the room (in Solo, only the owner).
+- **Never** the author of the content, **never** a reporter of the case.
+- On an appeal, **never** someone who voted the first time.
+- Nobody votes twice on the same stage.
+
+## Precedent
+
+Every case shows how the room ruled before under the same rule: for example, *"Earlier, under rule 1, this room hid 3 and kept 1"*, with links. Judges can be consistent, and anyone can check whether a room treats everyone the same.
+
+## Vouches
+
+Anyone can make many addresses. So before a room opens, its owner can require **1 to 3 vouches** from voting members before a newcomer's vote counts. Joining and reporting stay open to everyone.
+
+A vouch says "I know this is a real, separate person", and it stays on the voucher's public record. Only members who can vote can vouch, so trust grows out from the room's founders. Each member can vouch for at most 10 people.
+
+## Records
+
+Each member has a public record: how many times they voted, how many times they voted to hide, and how many of those hide votes were **overturned** on appeal. Judges who hide carelessly show it.
+
+Each room publishes a live **transparency report**: cases, hidden, kept, appeals, restored, and average time to decide.
+
+## Hidden, never deleted
+
+Shura never deletes anything. It only tells apps what to show. A hidden item shows a notice like *"Hidden by tavern after a vote: case #4. The author can appeal."*, linked to the full case.

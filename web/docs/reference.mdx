@@ -1,0 +1,65 @@
+---
+title: Reference
+description: Every public function and every JSON endpoint.
+---
+
+# Reference
+
+Path on testnet and mainnet: `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`
+
+## Rooms
+
+| Function | Who | What it does |
+|---|---|---|
+| `NewRoom(name, about)` | anyone | Creates a Solo room owned by the caller. |
+| `SetRules(room, rules)` | owner, before Open | One rule per line, up to 10. |
+| `SetVouches(room, n)` | owner, before Open | Vouches newcomers need before voting (0 to 3). |
+| `AddMember(room, address)` / `RemoveMember(room, address)` | owner, before Open | Appoints or removes members. A Council can't drop below its quorum. |
+| `Graduate(room, mode, quorum)` | owner | Moves to `council` or `open`, forward only. Quorum 2 to 9. |
+| `Join(room)` / `Leave(room)` | anyone | Joins or leaves an Open room. |
+| `Vouch(room, address)` | voting members | Vouches for a newcomer; on their record and yours. |
+
+## Cases
+
+| Function | Who | What it does |
+|---|---|---|
+| `Report(room, app, item, link, rule, reason)` | people | Opens a case (or joins the open one for that item). Returns the case ID. |
+| `Flag(room, item, author, excerpt, link, reporter, rule, reason)` | apps | Same, for an app's own item; the app path comes from the call. |
+| `Vote(room, caseID, choice, note)` | eligible members | `hide`/`keep` while under review, `restore`/`uphold` on appeal. |
+| `Reply(room, caseID, text)` | the author | Up to 3 replies per case. |
+| `Appeal(room, caseID, reason)` | the author | Once, on a hidden case. |
+
+## Reads for apps (no transaction)
+
+| Function | Returns |
+|---|---|
+| `IsHidden(room, app, item)` | whether the item should be hidden now |
+| `StatusOf(room, app, item)` | "" if never reported, else Open, Hidden, Kept, Appealed, Restored or Upheld |
+| `CaseOf(room, app, item)` | the latest case ID, or 0 |
+| `Notice(room, app, item)` | a one-line markdown notice linking to the case |
+| `Rules(room)` | the room's rules |
+| `CanVote(room, address)` | whether that address's vote counts in the room |
+| `BoardPolicy(room, boardOwner)` | a `boards.Permissions` for boards2 (room owner only) |
+
+## JSON API
+
+Query `vm/qrender` with `<path>:api/...` on any Gno RPC. The web app uses nothing else.
+
+| Path | Returns |
+|---|---|
+| `api/overview` | realm, block height, rooms with stats, cases waiting for a vote, recent decisions |
+| `api/room/<name>` | mode, quorum, vouches, rules, stats, members (votes, hides, overturned, pending, vouchers), cases, history |
+| `api/case/<id>` | the case, ballots with notes, appeal, `precedent` {hidden, shown, cases}, timeline, `eligibleForAppeal` |
+| `api/queue/<address>` | `canVote`, `aboutMe`, `rooms`, `pendingIn`, `canVouch` |
+
+Example with `curl`:
+
+```sh
+D=$(printf 'gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview' | base64 -w0)
+curl -s https://rpc.onyx.testnets.gno.land:443 -H 'Content-Type: application/json' \
+  -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"abci_query\",\"params\":{\"path\":\"vm/qrender\",\"data\":\"$D\"}}"
+```
+
+## Events
+
+Every action emits an event with `chain.Emit`, so indexers can follow it: `RoomCreated`, `RulesSet`, `VouchesSet`, `RoomGraduated`, `MemberAdded`, `MemberRemoved`, `MemberJoined`, `MemberLeft`, `Vouched`, `Reported`, `CaseOpened`, `Voted`, `CaseDecided`, `AuthorReplied`, `Appealed`, `AppealDecided`.

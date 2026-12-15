@@ -1,0 +1,43 @@
+---
+title: Evidence
+description: Check every claim yourself.
+---
+
+# Evidence
+
+## It's live
+
+| What | Where |
+|---|---|
+| Shura v2 on the testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
+| The Wall, an app that uses it | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
+| Passed GPAS | `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.onyx.testnets.gno.land:443` returns `"status":"live"` |
+| Mainnet | added with the final GNOT batch |
+
+## Every state of a case, live
+
+| State | Case |
+|---|---|
+| Hidden by 2 votes, then appealed by its author | [Case #1](#/case/1) |
+| Reported, and the room kept it | [Case #2](#/case/2) |
+| Under review | [Case #3](#/case/3) |
+| Under review, with **precedent** from case #1 | [Case #4](#/case/4) |
+| A room with **vouching**: bob waits for a vouch, alice was vouched by carol | [builders](#/room/builders) |
+
+## Every transaction
+
+All 28 demo transactions (joins, posts, reports, votes, an appeal, a vouched room) are listed with their block and a GnoScan link in [EVIDENCE.md](https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md).
+
+## Tests
+
+17 filetests run against the real Gno VM, including one against boards2's real code. See [Fairness and safety](#/docs/trust) for what each test proves. To run them:
+
+```sh
+# in a gno checkout
+cp -r shura/gno/shura examples/gno.land/r/dev/shura
+cd examples && gno test ./gno.land/r/dev/shura/
+```
+
+## The boards2 spike
+
+Before building the adapter, we proved on a live local node that boards2's hide action can be held by Shura and run in a later transaction, across blocks: [docs/spike](https://github.com/Alike001/shura/tree/main/docs/spike).

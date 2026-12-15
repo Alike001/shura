@@ -8,6 +8,7 @@ On most apps, one person can make your post disappear and you can't appeal. With
 |---|---|
 | **Web app** (any phone or laptop, signs with Adena) | **https://shura-xi.vercel.app/** |
 | **Try it with no wallet** (a guided practice case) | https://shura-xi.vercel.app/#/try |
+| **Documentation** (12 pages: problem, how it works, guides, architecture, reference, evidence) | https://shura-xi.vercel.app/#/docs · source: [`web/docs/*.mdx`](web/docs) |
 | Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
 | Demo app that uses it (the Wall) | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
 | Every demo transaction, with GnoScan links | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
@@ -165,6 +166,7 @@ Shura follows the moderation constitution Jae Kwon wrote for his own app, [`kour
 gno/shura/          core realm: rooms, cases, votes, appeals, read API, boards2 adapter, pages
 gno/shura/wall/     demo app and reference integration
 web/                the web app (static: index.html, style.css, app.js)
+web/docs/           the documentation, as MDX, rendered in the web app
 scripts/launch.sh   one-shot launch: deploy core and Wall, open the tavern room with its rules
 scripts/seed-demo.sh   demo cases (team accounts), logs every transaction hash
 scripts/evidence.py    turns that log into docs/EVIDENCE.md with GnoScan links

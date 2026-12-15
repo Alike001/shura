@@ -1,0 +1,48 @@
+---
+title: Fairness and safety
+description: The rules Shura enforces, the attacks it resists, and its honest limits.
+---
+
+# Fairness and safety
+
+## Rules enforced in code
+
+Each one is covered by a test that runs on every change.
+
+| Rule | Test |
+|---|---|
+| A report doesn't hide anything; the item stays visible until a decision. | `z1_lifecycle` |
+| Reporters can't judge their report. | `z2_reporter_cannot_vote` |
+| Authors can't judge their own content. | `z3_author_cannot_vote` |
+| Nobody votes twice. | `z4_vote_twice` |
+| Whoever voted the first time sits the appeal out. | `z5_appeal_panel_recusal` |
+| Only the author can appeal. | `z6_only_author_appeals` |
+| Rooms never move back to fewer hands. | `z7_rooms_never_move_back` |
+| Outsiders can't vote. | `z8_outsider_cannot_vote` |
+| Reporting the same item twice joins one case. | `z9_same_post_twice_merges` |
+| boards2's hide waits for the room's vote. | `z10_boards2` (real boards2 code) |
+| An appeal needs the full quorum from fresh judges. | `z11_appeal_needs_full_quorum` |
+| Reports cite rules; the JSON API is valid. | `z12_rules_and_api` |
+| An Open room's rules are frozen. | `z13_rules_freeze_when_open` |
+| Vouching: newcomers vote after a vouch; trust grows from the founders. | `z14_vouch` |
+| No vouch, no vote. | `z15_vouch_needed` |
+| An Open room's vouch rule is frozen. | `z16_vouch_frozen` |
+| Precedent counts only earlier cases under the same rule. | `z17_precedent` |
+
+## Attacks and answers
+
+| Attack | Answer |
+|---|---|
+| One owner silences critics. | Rooms move Solo → Council → Open and never back. Solo rooms say publicly that one person decides. |
+| One person votes with many addresses. | Open rooms can require vouches before newcomers vote. Vouches are public and capped at 10 per member. |
+| A clique hides content unfairly. | Every vote and note is public; members' records show hide votes overturned on appeal; appeals go to people who didn't vote. |
+| Report spam to bury someone. | A report hides nothing by itself. Repeat reports of one item merge into one case. Each reporter can have at most 3 open reports per room. |
+| An app files fake cases about another app. | `Flag` takes the app's path from the call itself; `Report` refuses realm callers. |
+| Deleting evidence. | Nothing is ever deleted. Cases, ballots and timelines are permanent and public. |
+
+## Honest limits
+
+- **Vouches reduce, but don't eliminate, fake accounts.** A member can vouch for their own second address. It costs them: the vouch is public and on their record.
+- **The `tavern` demo room has no vouch requirement**, so anyone can try voting right away. Real communities should turn it on before opening.
+- **boards2 can't un-hide yet**, so a boards2 case decided *hide* is final there, and turning the adapter on for the official forum is up to boards2's owners.
+- **The demo cases come from our team's four accounts.** They show every state a case can be in. We don't count them as users.
