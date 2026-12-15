@@ -42,7 +42,7 @@ func main(cur realm) {
 	println("posted", id, "shown:", shown())
 
 	testing.SetRealm(testing.NewUserRealm(rep))
-	cid := wall.Report(cross(cur), id, "spam link")
+	cid := wall.Report(cross(cur), id, 0, "spam link")
 	println("case", cid, "status:", shura.StatusOf("tavern", "gno.land/r/dev/shura/wall", "1"), "shown:", shown())
 
 	testing.SetRealm(testing.NewUserRealm(a))

@@ -25,26 +25,26 @@ var (
 
 // Report is for people: report content in any app to a room.
 // app is the app's realm path and item its ID for the content.
-func Report(cur realm, room, app, item, link, reason string) int {
+func Report(cur realm, room, app, item, link string, rule int, reason string) int {
 	caller := cur.Previous().Address()
 	if !cur.Previous().IsUser() {
 		panic("apps should call Flag, which records the app's path")
 	}
 	r := mustRoom(room)
-	return r.open(clip(app, maxLink), item, "", "", link, caller, reason, nil)
+	return r.open(clip(app, maxLink), item, "", "", link, caller, rule, reason, nil)
 }
 
 // Flag is for apps: an app realm reports one of its items on behalf of a user.
 // The app's path is taken from the calling realm, so it cannot be faked.
 //
-//	shura.Flag(cross(cur), "tavern", id, post.Author, post.Text, link, caller, reason)
-func Flag(cur realm, room, item string, author address, excerpt, link string, reporter address, reason string) int {
+//	shura.Flag(cross(cur), "tavern", id, post.Author, post.Text, link, caller, rule, reason)
+func Flag(cur realm, room, item string, author address, excerpt, link string, reporter address, rule int, reason string) int {
 	prev := cur.Previous()
 	if prev.IsUser() {
 		panic("Flag is for apps; people use Report")
 	}
 	r := mustRoom(room)
-	return r.open(prev.PkgPath(), item, author, excerpt, link, reporter, reason, nil)
+	return r.open(prev.PkgPath(), item, author, excerpt, link, reporter, rule, reason, nil)
 }
 
 // Vote decides a case. Choices are "hide" or "keep" while a case is open, and
@@ -153,8 +153,11 @@ func Appeal(cur realm, room string, caseID int, reason string) {
 
 // --- internals ---
 
-func (r *Room) open(app, item string, author address, excerpt, link string, reporter address, reason string, action func()) int {
+func (r *Room) open(app, item string, author address, excerpt, link string, reporter address, rule int, reason string, action func()) int {
 	reason = clip(reason, maxReason)
+	if rule < 0 || rule > len(r.Rules) {
+		panic("this room has no rule " + strconv.Itoa(rule))
+	}
 	if reason == "" {
 		panic("a reason is required")
 	}
@@ -192,13 +195,14 @@ func (r *Room) open(app, item string, author address, excerpt, link string, repo
 		Excerpt:   clip(excerpt, maxExcerpt),
 		Author:    author,
 		Reporters: []address{reporter},
+		Rule:      rule,
 		Reason:    reason,
 		Status:    StatusOpen,
 		Opened:    height(),
 		action:    action,
 		Board:     action != nil,
 	}
-	c.log(reporter, "Reported: "+reason)
+	c.log(reporter, "Reported: "+citeRule(r, rule)+reason)
 	cases.Set(padID(c.ID), c)
 	allOrder = append(allOrder, c.ID)
 	r.cases = append(r.cases, c.ID)
@@ -230,6 +234,31 @@ func (r *Room) assertCanJudge(c *Case, a address, appeal bool) {
 	if appeal && votedIn(c.First, a) {
 		panic("you voted the first time, so a fresh panel judges the appeal")
 	}
+}
+
+// canJudge is assertCanJudge without panicking, for queues and the web app.
+func (r *Room) canJudge(c *Case, a address) bool {
+	appeal := c.Status == StatusAppealed
+	if c.Status != StatusOpen && !appeal {
+		return false
+	}
+	if appeal && votedIn(c.Second, a) || !appeal && votedIn(c.First, a) {
+		return false
+	}
+	if r.Mode == Solo {
+		return a == r.Owner
+	}
+	if !r.isMember(a) || (c.Author != "" && a == c.Author) || c.isReporter(a) {
+		return false
+	}
+	return !appeal || !votedIn(c.First, a)
+}
+
+func citeRule(r *Room, n int) string {
+	if t := r.ruleText(n); t != "" {
+		return "breaks rule " + strconv.Itoa(n) + " (" + t + "): "
+	}
+	return ""
 }
 
 // needed is how many votes on one side decide. An appeal needs the full

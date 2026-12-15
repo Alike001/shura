@@ -25,6 +25,8 @@ func Render(path string) string {
 		return renderHome()
 	case path == "guide":
 		return renderGuide()
+	case strings.HasPrefix(path, "api/"):
+		return renderAPI(strings.TrimPrefix(path, "api/"))
 	case strings.HasPrefix(path, "room/"):
 		return renderRoom(strings.TrimPrefix(path, "room/"))
 	case strings.HasPrefix(path, "case/"):
@@ -128,6 +130,28 @@ func renderRoom(name string) string {
 		b.WriteString("<gno-form exec=\"Join\">\n<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n</gno-form>\n\n")
 	}
 
+	b.WriteString("## Rules\n\n")
+	if len(r.Rules) == 0 {
+		b.WriteString("This room has no written rules yet. Reports must explain themselves.\n\n")
+	} else {
+		for i, rule := range r.Rules {
+			b.WriteString(strconv.Itoa(i+1) + ". " + sanitize.InlineText(rule) + "\n")
+		}
+		b.WriteString("\n")
+	}
+
+	st := r.stats()
+	b.WriteString("## Transparency report\n\n")
+	b.WriteString("<gno-columns>\n")
+	b.WriteString(ufmt.Sprintf("**%d** cases\n\n%d waiting\n", st.cases, st.open))
+	b.WriteString("<gno-columns-sep />\n")
+	b.WriteString(ufmt.Sprintf("**%d** hidden\n\n**%d** kept\n", st.hidden, st.kept))
+	b.WriteString("<gno-columns-sep />\n")
+	b.WriteString(ufmt.Sprintf("**%d** appeals\n\n%d restored, %d upheld\n", st.appeals, st.restored, st.upheld))
+	b.WriteString("<gno-columns-sep />\n")
+	b.WriteString(ufmt.Sprintf("**%d** blocks\n\naverage time to decide\n", st.avgBlocks))
+	b.WriteString("</gno-columns>\n\n")
+
 	waiting := collect(r.cases, func(c *Case) bool { return c.Status == StatusOpen || c.Status == StatusAppealed }, 20)
 	b.WriteString("## Waiting for a vote\n\n")
 	if len(waiting) == 0 {
@@ -158,6 +182,9 @@ func renderRoom(name string) string {
 
 	b.WriteString("<gno-details summary=\"Owner tools\">\n\n")
 	if r.Mode != Open {
+		b.WriteString("**Write the rules** (one per line, up to 10; they freeze when the room opens)\n\n<gno-form exec=\"SetRules\">\n")
+		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		b.WriteString("<gno-textarea name=\"rules\" placeholder=\"No scams or phishing\" rows=\"5\" required=\"true\" />\n</gno-form>\n\n")
 		b.WriteString("**Add a member**\n\n<gno-form exec=\"AddMember\">\n")
 		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
 		b.WriteString("<gno-input name=\"member\" placeholder=\"g1... address\" required=\"true\" />\n</gno-form>\n\n")
@@ -194,6 +221,9 @@ func renderCase(id int) string {
 	b.WriteString("## What was reported\n\n")
 	if c.Excerpt != "" {
 		b.WriteString(sanitize.Blockquote(c.Excerpt) + "\n\n")
+	}
+	if t := r.ruleText(c.Rule); t != "" {
+		b.WriteString("**Breaks rule " + strconv.Itoa(c.Rule) + ":** " + sanitize.InlineText(t) + "\n\n")
 	}
 	b.WriteString("**Reason:** " + sanitize.InlineText(c.Reason) + "\n\n")
 	b.WriteString("Reported by " + who(c.Reporters[0]))
@@ -342,9 +372,9 @@ func renderGuide() string {
 		"Your app keeps its content. Shura keeps the cases. Three steps:\n\n" +
 		"**1. Let people report.** Call `Flag` from your realm. Shura records your realm's path, so reports cannot be faked for another app.\n\n" +
 		"```go\nimport \"gno.land" + self + "\"\n\n" +
-		"func Report(cur realm, id string, reason string) {\n" +
+		"func Report(cur realm, id string, rule int, reason string) {\n" +
 		"\tp := mustGet(id)\n" +
-		"\tshura.Flag(cross(cur), \"tavern\", id, p.Author, p.Text, \"/r/you/app:\"+id, cur.Previous().Address(), reason)\n}\n```\n\n" +
+		"\tshura.Flag(cross(cur), \"tavern\", id, p.Author, p.Text, \"/r/you/app:\"+id, cur.Previous().Address(), rule, reason)\n}\n```\n\n" +
 		"**2. Respect the decision in Render.**\n\n" +
 		"```go\nif shura.IsHidden(\"tavern\", myPath, id) {\n\tout += shura.Notice(\"tavern\", myPath, id) // \"Hidden by tavern after a vote: case #4\"\n\tcontinue\n}\n```\n\n" +
 		"**3. Pick a room.** Use a shared room such as [tavern](" + roomURL("tavern") + ") or start your own from the [home page](" + self + ").\n\n" +

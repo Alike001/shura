@@ -13,6 +13,8 @@ const (
 	maxAbout   = 140
 	maxQuorum  = 9
 	maxMembers = 500
+	maxRules   = 10
+	maxRule    = 120
 )
 
 var (
@@ -67,6 +69,40 @@ func Graduate(cur realm, room, mode string, quorum int) {
 	r.Quorum = quorum
 	r.note(caller, "Moved the room to "+m.String()+": "+strconv.Itoa(quorum)+" votes decide")
 	chain.Emit("RoomGraduated", "room", r.Name, "mode", m.String(), "quorum", strconv.Itoa(quorum))
+}
+
+// SetRules replaces the room's rulebook: one rule per line, up to 10.
+// Reports cite a rule by its number. Rules are frozen once a room is Open,
+// so nobody can change the rules under the people who judge by them.
+func SetRules(cur realm, room, rules string) {
+	caller := cur.Previous().Address()
+	r := mustRoom(room)
+	assertOwner(r, caller)
+	if r.Mode == Open {
+		panic("an Open room keeps the rules it opened with")
+	}
+	var out []string
+	for _, line := range strings.Split(rules, "\n") {
+		line = strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(line), "0123456789.)-* "))
+		if line == "" {
+			continue
+		}
+		if len(out) == maxRules {
+			panic("a room can have up to 10 rules")
+		}
+		out = append(out, clip(line, maxRule))
+	}
+	r.Rules = out
+	r.note(caller, "Set "+strconv.Itoa(len(out))+" rule(s)")
+	chain.Emit("RulesSet", "room", r.Name, "count", strconv.Itoa(len(out)))
+}
+
+// RuleText returns rule n of a room ("" for 0 or an unknown rule).
+func (r *Room) ruleText(n int) string {
+	if n < 1 || n > len(r.Rules) {
+		return ""
+	}
+	return r.Rules[n-1]
 }
 
 // AddMember lets the owner appoint a member (Solo or Council rooms).

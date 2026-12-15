@@ -94,7 +94,7 @@ func (p *boardPolicy) WithPermission(a address, perm boards.Permission, args boa
 		reason = args[3].(string)
 	}
 	r := mustRoom(p.room)
-	r.open(BoardApp, item, "", "", "", a, reason, cb)
+	r.open(BoardApp, item, "", "", "", a, 0, reason, cb)
 }
 
 func (p *boardPolicy) canFlag(a address) bool {

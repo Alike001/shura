@@ -76,6 +76,7 @@ type Room struct {
 	Mode    Mode
 	Quorum  int // votes on one side needed to decide (1 in Solo)
 	Created int64
+	Rules   []string // the room's rulebook; reports cite a rule by number
 
 	members *avl.Tree // address string -> *Member
 	cases   []int     // case IDs, oldest first
@@ -104,6 +105,7 @@ type Case struct {
 	Excerpt   string
 	Author    address
 	Reporters []address
+	Rule      int // rule number cited by the reporter, 0 for "other"
 	Reason    string
 	Status    Status
 	Opened    int64

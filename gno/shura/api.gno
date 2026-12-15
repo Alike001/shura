@@ -22,6 +22,15 @@ func CaseOf(room, app, item string) int {
 	return c.ID
 }
 
+// Rules returns a room's rulebook, so apps can let reporters pick a rule.
+func Rules(room string) []string {
+	v := rooms.Get(room)
+	if v == nil {
+		return nil
+	}
+	return append([]string{}, v.(*Room).Rules...)
+}
+
 // StatusOf returns the latest case status for an item ("" if never reported).
 func StatusOf(room, app, item string) string {
 	c := latestCase(room, app, item)

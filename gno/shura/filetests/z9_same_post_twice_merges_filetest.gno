@@ -31,13 +31,13 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(author))
 	id := wall.Post(cross(cur), "hello")
 	testing.SetRealm(testing.NewUserRealm(rep))
-	cid := wall.Report(cross(cur), id, "spam")
+	cid := wall.Report(cross(cur), id, 0, "spam")
 	_ = cid
 	testing.SetRealm(testing.NewUserRealm(a))
-	n := wall.Report(cross(cur), 1, "also spam")
+	n := wall.Report(cross(cur), 1, 0, "also spam")
 	println("merged into case", n)
 	testing.SetRealm(testing.NewUserRealm(rep))
-	wall.Report(cross(cur), 1, "again")
+	wall.Report(cross(cur), 1, 0, "again")
 }
 
 // Error:

@@ -31,7 +31,7 @@ func main(cur realm) {
 	testing.SetRealm(testing.NewUserRealm(author))
 	id := wall.Post(cross(cur), "hello")
 	testing.SetRealm(testing.NewUserRealm(rep))
-	cid := wall.Report(cross(cur), id, "spam")
+	cid := wall.Report(cross(cur), id, 0, "spam")
 	_ = cid
 	shura.Vote(cross(cur), "tavern", cid, "hide", "")
 }

@@ -57,12 +57,13 @@ func Post(cur realm, text string) int {
 	return p.ID
 }
 
-// Report sends a post to the tavern room. Nothing is hidden until the room votes.
-func Report(cur realm, id int, reason string) int {
+// Report sends a post to the tavern room, citing one of its rules (0 for
+// "other"). Nothing is hidden until the room votes.
+func Report(cur realm, id int, rule int, reason string) int {
 	p := mustPost(id)
 	reporter := cur.Previous().Address()
 	link := self + ":post/" + strconv.Itoa(p.ID)
-	return shura.Flag(cross(cur), room, strconv.Itoa(p.ID), p.Author, p.Text, link, reporter, reason)
+	return shura.Flag(cross(cur), room, strconv.Itoa(p.ID), p.Author, p.Text, link, reporter, rule, reason)
 }
 
 func mustPost(id int) *post {
@@ -74,6 +75,9 @@ func mustPost(id int) *post {
 
 func Render(path string) string {
 	path = strings.Trim(path, "/")
+	if path == "api/posts" {
+		return postsJSON()
+	}
 	if strings.HasPrefix(path, "post/") {
 		id, err := strconv.Atoi(strings.TrimPrefix(path, "post/"))
 		if err != nil || id < 1 || id > len(posts) {
@@ -122,10 +126,65 @@ func writePost(b *strings.Builder, p *post, full bool) {
 		b.WriteString("[Report](" + self + ":post/" + id + ")\n\n")
 	}
 	if full && shura.CaseOf(room, appPath, id) == 0 {
-		b.WriteString("<gno-form exec=\"Report\">\n<gno-input name=\"id\" type=\"number\" value=\"" + id + "\" readonly=\"true\" />\n")
+		if rules := shura.Rules(room); len(rules) > 0 {
+			b.WriteString("**The tavern's rules**\n\n")
+			for i, rule := range rules {
+				b.WriteString(strconv.Itoa(i+1) + ". " + sanitize.InlineText(rule) + "\n")
+			}
+			b.WriteString("\n")
+		}
+		b.WriteString("<gno-form exec=\"Report\">\n<gno-input name=\"id\" type=\"number\" placeholder=\"Post\" value=\"" + id + "\" readonly=\"true\" />\n")
+		desc := " description=\"Which rule does it break? (0 if none fits)\""
+		for i := 0; i <= len(shura.Rules(room)); i++ {
+			b.WriteString("<gno-select name=\"rule\" value=\"" + strconv.Itoa(i) + "\"" + desc + " />\n")
+			desc = ""
+		}
 		b.WriteString("<gno-input name=\"reason\" placeholder=\"Why should the room look at this?\" required=\"true\" />\n</gno-form>\n\n")
 	}
 	b.WriteString("---\n\n")
 }
 
 func shuraPath() string { return strings.TrimSuffix(self, "/wall") }
+
+// postsJSON is the wall's feed for web apps: newest first, with each post's
+// Shura status. Hidden posts carry no text.
+func postsJSON() string {
+	var b strings.Builder
+	b.WriteString("{\"room\":\"" + room + "\",\"app\":\"" + appPath + "\",\"posts\":[")
+	for i := len(posts) - 1; i >= 0 && i >= len(posts)-100; i-- {
+		p := posts[i]
+		id := strconv.Itoa(p.ID)
+		text := p.Text
+		if shura.IsHidden(room, appPath, id) {
+			text = ""
+		}
+		if i != len(posts)-1 {
+			b.WriteString(",")
+		}
+		b.WriteString(ufmt.Sprintf("{\"id\":%d,\"author\":\"%s\",\"at\":%d,\"text\":%s,\"status\":\"%s\",\"case\":%d}",
+			p.ID, p.Author.String(), p.At, jsonStr(text), shura.StatusOf(room, appPath, id), shura.CaseOf(room, appPath, id)))
+	}
+	b.WriteString("]}")
+	return b.String()
+}
+
+func jsonStr(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, c := range s {
+		switch {
+		case c == '"':
+			b.WriteString("\\\"")
+		case c == '\\':
+			b.WriteString("\\\\")
+		case c == '\n':
+			b.WriteString("\\n")
+		case c < 0x20:
+			b.WriteString(" ")
+		default:
+			b.WriteRune(c)
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
