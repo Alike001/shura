@@ -6,19 +6,39 @@
 
 | | Link |
 |---|---|
-| **Web app** (any phone, signs with Adena) | **https://alike001.github.io/shura/** |
+| **Web app** (any phone, signs with Adena) | **https://shura-xi.vercel.app/** |
 | Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1) |
 | Demo app (the Wall) | [`.../shura/v1/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall) |
 | Mainnet | coming with the final GNOT batch |
+
+## Evidence: check every claim yourself
+
+| Claim | Where to check |
+|---|---|
+| It is deployed and passed GPAS on testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1 -remote https://rpc.onyx.testnets.gno.land:443` returns `"status":"live"` |
+| A real app uses it | [The Wall](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
+| A case under review, waiting for votes | [Case #3](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/3) |
+| A post hidden by 2 votes, then appealed by its author | [Case #1](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/1): the appeal waits for 2 members who did not vote the first time |
+| A report the room rejected | [Case #2](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/2) |
+| Rooms publish rules and a live transparency report | [The tavern room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:room/tavern) |
+| Apps can read everything as JSON | [`api/overview`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/overview), [`api/room/tavern`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/room/tavern), [`api/case/1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/case/1) |
+| It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
+| It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
+| The fairness rules are enforced, not promised | 13 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules |
+
+**Who made the first cases.** The posts and cases on the testnet Wall were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
+`g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul` (alice), `g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79` (bob), `g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs` (carol), `g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6` (dave). The script is [`scripts/seed-demo.sh`](scripts/seed-demo.sh).
+
+![Landing page](docs/screens/web-home.png)
 
 ## The problem
 
 On Gno.land today, one person decides what disappears, and nobody can appeal.
 
-- **boards2**, the team's flagship social app: an owner hides a thread with a single flag. Its README says hidden content cannot be restored and that there is no dispute process yet.
-- **The founder's Manifesto** calls moderation and reputation systems "the greatest need for more Gno code innovation". It asks for moderation primitives that realms can import and combine, with no single mandated system.
-- **gnolang/gno#3020** (moul) asks for "a swappable moderation system that may start with their authors as the admins and then switch to a DAO". It was never built.
-- **gnolang/gno#5799** lists content moderation in the UX area.
+- **boards2**, Gno.land's official forum. Its [README](https://github.com/gnolang/gno/blob/master/examples/gno.land/r/gnoland/boards2/v0/README.md#flagging): *"By default the threshold is of a single flag"*; *"Right now is not possible to show the content of a thread or comment that has been hidden because of moderation, but future Boards2 versions might implement a way to handle moderation disputes"*. Board admins can raise the threshold, but nothing can be restored and there is no dispute process.
+- **The founder's [Manifesto](https://github.com/gnolang/gno/blob/master/docs/MANIFESTO.md)**, in its section on proof-of-human, reputation and moderation: *"This is where I see the greatest need for more Gno code innovation for Gno.land"*. It asks for moderation primitives that realms can import and combine, with no single mandated system.
+- **[gnolang/gno#3020](https://github.com/gnolang/gno/issues/3020)** (moul): *"most Gno contracts can easily incorporate a swappable moderation system that may start with their authors as the admins and then switch to a DAO."* It was closed automatically as stale in August 2025, unbuilt.
+- **[gnolang/gno#5799](https://github.com/gnolang/gno/issues/5799)** (Project Areas, Leaders & Hot Topics, open) lists content moderation in the UX area.
 
 Every realm with user content either has no moderation or reinvents a one-admin delete button.
 
@@ -81,7 +101,7 @@ func main(cur realm) {
 
 ## Use it from any device
 
-**The web app** ([alike001.github.io/shura](https://alike001.github.io/shura/)) is one static page: no install, no build step, no server. It reads the chain directly through the public RPC and the realm's JSON API, and signs with Adena. Every case is a case file with a stamp (red *hidden*, green *kept*, amber *under review*), the votes fill **council seats**, and every step is on a **docket**.
+**The web app** ([shura-xi.vercel.app](https://shura-xi.vercel.app/)) is one static page: no install, no build step, no server. It reads the chain directly through the public RPC and the realm's JSON API, and signs with Adena. Every case is a case file with a stamp (red *hidden*, green *kept*, amber *under review*), the votes fill **council seats**, and every step is on a **docket**.
 
 ![The web app](docs/screens/web-home.png)
 

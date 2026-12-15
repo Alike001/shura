@@ -8,12 +8,12 @@
 - Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1
 - Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall
 - Mainnet: added after the final GNOT batch
-- **Web app: https://alike001.github.io/shura/**
+- **Web app: https://shura-xi.vercel.app/**
 - Code: https://github.com/Alike001/shura
 
 **Details:**
 
-On Gno.land today, one person decides what disappears, and nobody can appeal. boards2 hides a thread on a single owner flag, and its README says there is no dispute process and hidden content cannot be restored. The founder's Manifesto calls moderation systems "the greatest need for more Gno code innovation" and asks for moderation primitives realms can import. Issue #3020 asks for a swappable moderation system that starts with the author as admin and moves to a DAO. It was never built.
+On Gno.land today, one person decides what disappears, and nobody can appeal. boards2 hides a thread on a single owner flag, and its README says there is no dispute process and hidden content cannot be restored. The founder's Manifesto calls moderation systems "the greatest need for more Gno code innovation" and asks for moderation primitives realms can import. Issue #3020 asks for a swappable moderation system that starts with the author as admin and moves to a DAO. It was closed as stale in 2025, unbuilt.
 
 Shura is that system. A report does not make content vanish. It opens a public case in a room. Members vote hide or keep, and the room sets how many matching votes decide. The author can reply, and can appeal once to members who did not vote the first time. Every report, vote and note is public, and every member has a report card that shows how many of their hide votes were overturned on appeal.
 

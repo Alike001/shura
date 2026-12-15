@@ -216,10 +216,33 @@ async function pageHome() {
   </section>
 
   <section class="today">
-    <h2>Today, on most apps</h2>
-    <p>One moderator clicks once. Your post is gone. No reason, no record, no one to ask.</p>
-    <div class="gone-demo">This post has been removed.</div>
-    <p style="margin-top:1rem">Gno.land's own forum, boards2, works the same way today: one owner flag hides a thread, and its README says there is no dispute process yet. Gno's founder calls moderation <i>"the greatest need for more Gno code innovation."</i></p>
+    <h2>The problem, in Gno.land's own words</h2>
+    <p>On Gno.land today, one person can decide what disappears, and there is nothing to appeal to. We didn't make this up: here is what the project's own code and documents say.</p>
+    <div class="cites">
+      <a class="cite" href="https://github.com/gnolang/gno/blob/master/examples/gno.land/r/gnoland/boards2/v0/README.md#flagging" target="_blank" rel="noopener">
+        <q>By default the threshold is of a single flag.</q>
+        <q>Right now is not possible to show the content of a thread or comment that has been hidden because of moderation.</q>
+        <span>boards2 README: Gno.land's official forum. One flag hides a post by default, nothing can be restored, and there is no dispute process yet.</span>
+      </a>
+      <a class="cite" href="https://github.com/gnolang/gno/blob/master/docs/MANIFESTO.md" target="_blank" rel="noopener">
+        <q>This is where I see the greatest need for more Gno code innovation for Gno.land.</q>
+        <span>The Gno.land Manifesto, by founder Jae Kwon, in its section on proof-of-human, reputation and moderation systems that anyone can compose.</span>
+      </a>
+      <a class="cite" href="https://github.com/gnolang/gno/issues/3020" target="_blank" rel="noopener">
+        <q>We need one or more good specifications and implementations for a moderation DAO.</q>
+        <span>Issue #3020 on the Gno repo asked for a reusable moderation system. It went quiet and was closed automatically as stale in August 2025. Nobody built it.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>What Shura is, plainly</h2>
+    <p class="lede" style="max-width:46rem">Shura is a smart contract on Gno.land that any app can use to moderate content <b>together, in public</b>. The app keeps its posts. Shura keeps the <b>cases</b>: who reported what, under which rule, who voted, why, and the result. "Shura" is Arabic for decision by consultation.</p>
+    <div class="who3">
+      <div><h3>If you post</h3><p>Your post can't vanish on one person's click. You see the case, the rule it supposedly broke, and every vote. You can reply, and appeal once to people who didn't judge it the first time.</p></div>
+      <div><h3>If you run a community</h3><p>Start alone (Solo), add a council, then open it to everyone. Write your rules once; every report must cite one. Your room publishes a live record of every decision.</p></div>
+      <div><h3>If you build an app</h3><p>Three calls: <code>Flag</code>, <code>IsHidden</code>, <code>Notice</code>. No moderation code of your own. There's a ready adapter for boards2, Gno.land's forum.</p></div>
+    </div>
   </section>
 
   <section class="story">
@@ -257,13 +280,35 @@ async function pageHome() {
   </section>
 
   <section class="section two">
+    <div class="status">
+      <h2>Where it stands, honestly</h2>
+      <ul>
+        <li class="ok">Live on Gno.land testnet: the Shura contract and the Wall demo app.</li>
+        <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
+        <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
+        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16).</li>
+        <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
+        <li class="wip">Open rooms let anyone join, so one person could make several accounts. A vouch or reputation gate is next.</li>
+      </ul>
+    </div>
+    <div class="faq">
+      <h2>Questions</h2>
+      <details><summary>Is a hidden post deleted?</summary><p>No. It stays on-chain. The app shows a notice that links to the case, and it comes back if an appeal wins.</p></details>
+      <details><summary>Who can vote?</summary><p>Members of the room. A Solo room is just its owner, and it says so publicly. A Council room has members the owner added. An Open room is anyone who joins. Authors and reporters never vote on their own case.</p></details>
+      <details><summary>What stops a room from being unfair?</summary><p>Every vote is public, with a note. Each member has a record of how often their hide votes were overturned. Appeals need the full number of votes from people who didn't judge the first time. And a room can never go back to Solo.</p></details>
+      <details><summary>Do I need tokens? Is there money involved?</summary><p>Only the normal network fee for a transaction. No staking, no betting, no rewards for voting. Moderation never touches anyone's funds.</p></details>
+      <details><summary>How is this different from a DAO vote?</summary><p>It's built for content: one case per post, rule citations, recusal, author replies, appeals, notices that apps can show. A DAO vote has none of that.</p></details>
+    </div>
+  </section>
+
+  <section class="section two">
     <div>
       <h2>The rules Shura keeps</h2>
       <ol class="rules">
         <li>Hidden is not deleted. Apps show a notice that links to the case.</li>
         <li>No one decides alone, unless a room says publicly that it's Solo.</li>
         <li>Nobody judges their own content, or a report they made.</li>
-        <li>Appeals go to members who didn't vote the first time.</li>
+        <li>Appeals go to members who didn't vote the first time, and need the full number of votes.</li>
         <li>Rooms only move forward: Solo, then Council, then Open.</li>
         <li>Every report, vote and note is public, forever.</li>
       </ol>
@@ -332,6 +377,7 @@ async function pageWall() {
     <div>
       <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">The Wall</h1>
       <p class="lede">Say something to everyone. This wall has no admin: if a post is reported, the <a href="#/room/${ROOM}">${ROOM}</a> room decides together.</p>
+      <p class="muted" style="font-size:.9rem">The first posts and cases here come from our team's four demo accounts, so you can see every kind of decision. Everything after that is real people.</p>
       <form id="post-form" class="panel">
         <label for="post-text" style="margin-top:0">Your post</label>
         <textarea id="post-text" maxlength="280" placeholder="What's on your mind?" required></textarea>
