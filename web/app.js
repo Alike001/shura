@@ -8,6 +8,7 @@ const NETS = {
     label: "Testnet (Onyx)", chainId: "onyx-1", chainName: "Onyx testnet",
     rpc: "https://rpc.onyx.testnets.gno.land:443", web: "https://onyx.testnets.gno.land",
     core: `gno.land/r/${OWNER}/shura/v2`,
+    older: [`gno.land/r/${OWNER}/shura/v1`], // used only until v2 is deployed
   },
   mainnet: {
     label: "Mainnet", chainId: "gnoland-1", chainName: "Gno.land",
@@ -822,6 +823,14 @@ function paintWho() {
   b.classList.toggle("btn-ink", !me);
 }
 
+// If the newest version isn't deployed on this network yet, use the previous one.
+async function pickCore() {
+  const n = net();
+  for (const p of [n.core, ...(n.older || [])]) {
+    try { await render(p, "api/overview"); if (p !== n.core) { n.core = p; } return; } catch (e) { /* try the next */ }
+  }
+}
+
 function init() {
   const sel = $("#net");
   sel.innerHTML = Object.entries(NETS).filter(([k]) => k !== "local" || netKey === "local")
@@ -836,7 +845,7 @@ function init() {
     if (!(await waitAdena()) || localStorage.getItem("shura.off")) return;
     try { wal().On && wal().On("changedAccount", () => { me = null; paintWho(); connect().then(() => route(true)); }); const acc = await wal().GetAccount(); if (acc.status === "success") { me = acc.data.address; paintWho(); route(true); } } catch (e) { /* not connected */ }
   }, 400);
-  route();
+  pickCore().then(() => { $("#realm-link").href = net().web + net().core.replace(/^gno\.land/, ""); route(); });
 }
 init();
 
