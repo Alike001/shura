@@ -24,7 +24,7 @@
 | Apps can read everything as JSON | [`api/overview`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/overview), [`api/room/tavern`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/room/tavern), [`api/case/1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/case/1) |
 | It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
 | It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
-| The fairness rules are enforced, not promised | 13 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules |
+| The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
 
 **Who made the first cases.** The posts and cases on the testnet Wall were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
 `g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul` (alice), `g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79` (bob), `g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs` (carol), `g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6` (dave). The script is [`scripts/seed-demo.sh`](scripts/seed-demo.sh).
@@ -60,6 +60,8 @@ Rules enforced in code, each covered by a test:
 | Appeals go to members who did not vote the first time, and need the full quorum. | A real second look. |
 | Rooms move forward only: Solo, then Council, then Open. | An owner cannot take power back (#3020). |
 | Every report cites the room's written rules; rules freeze once a room is Open. | Principled decisions. |
+| Every case shows **precedent**: how the room ruled before under the same rule. | Consistency anyone can check. |
+| Open rooms can require **vouches** from members before a newcomer votes (set before opening, then frozen). | One person can't vote with many addresses. |
 | Every report, vote, note and decision is public, with its block height. | Accountability. |
 | Each member has a public report card, including hide votes later overturned on appeal. | The moderators are watched too. |
 
@@ -125,7 +127,7 @@ gno/shura/          core realm: rooms, cases, votes, appeals, read API, boards2 
 gno/shura/wall/     demo app and reference integration
 web/                the web app (static: index.html, style.css, app.js)
 scripts/launch.sh   one-shot launch: deploy, open the tavern room with its rules
-gno/shura/filetests 13 tests: full lifecycle, every recusal rule, appeals quorum, boards2
+gno/shura/filetests 17 tests: full lifecycle, every recusal rule, appeals quorum, boards2
 scripts/deploy.sh   deploy to onyx, mainnet or a local node under your address
 scripts/seed-local.sh  demo scene for a local gnodev node
 ```

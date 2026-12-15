@@ -23,6 +23,7 @@ const NETS = {
 const params = new URLSearchParams(location.search);
 let netKey = params.get("net") || localStorage.getItem("shura.net") || "testnet";
 if (!NETS[netKey]) netKey = "testnet";
+if (netKey === "local" && params.get("core")) NETS.local.core = params.get("core");
 const net = () => NETS[netKey];
 const wallPath = () => net().core + "/wall";
 const ROOM = "tavern";
@@ -324,9 +325,9 @@ async function pageHome() {
         <li class="ok">Live on Gno.land testnet: the Shura contract and the Wall demo app.</li>
         <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
         <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
-        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16).</li>
+        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16), with vouching and precedent.</li>
         <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
-        <li class="wip">Open rooms let anyone join, so one person could make several accounts. A vouch or reputation gate is next.</li>
+        <li class="ok">Open rooms can require vouches from members before a newcomer votes, so one person can't vote with many accounts. Every case shows precedent: how the room ruled before under the same rule. (New in the mainnet version.)</li>
       </ul>
     </div>
     <div class="faq">
@@ -531,6 +532,7 @@ async function pageCase(id) {
         ${seats({ ...c, status: "Open", needed: room.mode === "Solo" ? 1 : room.quorum })}
         ${ballots(c.first)}
       </div>
+      ${precedentHTML(c)}
       ${c.appealBy ? `<div class="section"><h2>The appeal</h2><p>${addr(c.appealBy)} appealed: “${esc(c.appealWhy)}”</p>${seats({ ...c, status: "Appealed" })}${ballots(c.second)}</div>` : ""}
     </div>
     <aside>
@@ -568,18 +570,31 @@ function wireCase(id, roomName) {
   });
 }
 
+function precedentHTML(c) {
+  const p = c.precedent;
+  if (!p || !c.rule || !p.cases.length) return "";
+  return `<div class="section precedent"><h2>Precedent</h2>
+    <p>Earlier, under rule ${c.rule} (${esc(c.ruleText)}), this room <b class="t-hide-txt">hid ${p.hidden}</b> and <b class="t-keep-txt">kept ${p.shown}</b>. Rooms that rule the same way every time are rooms people trust.</p>
+    ${p.cases.map(listRow).join("")}</div>`;
+}
+
 async function pageRoom(name) {
   const r = await api("room/" + name);
   const s = r.stats;
   const mins = blockSecs && s.cases ? Math.max(1, Math.round((s.avgBlocksToDecide * blockSecs) / 60)) + "m" : "—";
   const modeLine = { Solo: "Its owner decides alone, in public.", Council: `Members appointed by the owner. ${r.quorum} matching votes decide.`, Open: `Anyone can join. ${r.quorum} matching votes decide.` }[r.mode];
-  const isMember = me && r.memberList.some((m) => m.address === me);
+  const mine = me && r.memberList.find((m) => m.address === me);
+  const isMember = !!mine;
+  const vouches = r.vouches || 0;
+  const canVouch = mine && !mine.pending;
+  const pending = r.memberList.filter((m) => m.pending);
   return `
   <div class="crumbs"><a href="#/">Shura</a> / Rooms / ${esc(r.name)}</div>
   <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">${esc(r.name)}</h1>
   <p class="lede">${esc(r.about)}</p>
   <p><span class="tag">${esc(r.mode)}</span>${esc(modeLine)} Owner ${addr(r.owner)}.</p>
-  ${r.mode === "Open" ? (isMember ? `<p class="muted">You are a member of this room.</p>` : `<button class="btn btn-ink" id="join">Join ${esc(r.name)}</button>`) : ""}
+  ${vouches ? `<p class="note-line">Newcomers vote after <b>${vouches} vouch${vouches > 1 ? "es" : ""}</b> from members, so one person can't vote with many addresses. Joining and reporting are open to everyone.</p>` : ""}
+  ${r.mode === "Open" ? (isMember ? `<p class="muted">${mine.pending ? `You joined. You can vote once ${vouches - mine.vouchers.length} more member(s) vouch for you: share your address with people in the room.` : "You are a member of this room."}</p>` : `<button class="btn btn-ink" id="join">Join ${esc(r.name)}</button>`) : ""}
   <div class="numbers" style="margin-top:2rem">
     <div><b>${s.cases}</b><span>cases · ${s.open} waiting</span></div>
     <div><b>${s.hidden}</b><span>hidden · ${s.kept} kept</span></div>
@@ -596,8 +611,9 @@ async function pageRoom(name) {
     <div>
       <h2>Members' record</h2>
       <p class="muted">Every member's votes are public. <i>Overturned</i> counts hide votes that an appeal later reversed.</p>
-      <table><thead><tr><th>Member</th><th>Votes</th><th>Hid</th><th>Overturned</th></tr></thead>
-      <tbody>${r.memberList.map((m) => `<tr><td>${addr(m.address)}</td><td class="num">${m.votes}</td><td class="num">${m.hides}</td><td class="num">${m.overturned}</td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Member</th><th>Votes</th><th>Hid</th><th>Overturned</th>${vouches ? "<th>Vouched by</th>" : ""}</tr></thead>
+      <tbody>${r.memberList.map((m) => `<tr><td>${addr(m.address)}</td><td class="num">${m.votes}</td><td class="num">${m.hides}</td><td class="num">${m.overturned}</td>${vouches ? `<td>${(m.vouchers || []).map(addr).join(", ")}${m.pending ? ` <span class="tag">needs ${vouches - m.vouchers.length}</span>${canVouch && m.address !== me && !m.vouchers.includes(me) ? ` <button class="btn btn-sm" data-vouch="${esc(m.address)}">Vouch</button>` : ""}` : ""}</td>` : ""}</tr>`).join("")}</tbody></table>
+      ${pending.length && canVouch ? `<p class="muted" style="font-size:.9rem">Vouch only for people you know are real and separate. Your vouches stay on your public record.</p>` : ""}
       <h3 style="margin-top:2rem">History</h3>
       <ol class="docket">${r.history.map((e) => `<li><div class="when">${ago(e.at)}</div>${addr(e.who)} · ${esc(e.what)}</li>`).join("")}</ol>
     </div>
@@ -623,6 +639,8 @@ async function queueHTML(a) {
   return `<div class="crumbs"><a href="#/">Shura</a> / My queue</div>
   <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">${a === me ? "Your queue" : "Queue for " + esc(short(a))}</h1>
   <p class="muted">Member of: ${q.rooms.length ? q.rooms.map((r) => `<a href="#/room/${esc(r)}">${esc(r)}</a>`).join(", ") : "no room yet. <a href='#/room/tavern'>Join tavern</a> to start voting."}</p>
+  ${(q.pendingIn || []).length ? `<p class="note-line">You can vote in ${q.pendingIn.map((r) => `<a href="#/room/${esc(r)}">${esc(r)}</a>`).join(", ")} once members vouch for you. Share your address: <code>${esc(a)}</code></p>` : ""}
+  ${(q.canVouch || []).length ? `<div class="section"><h2>Newcomers waiting for a vouch</h2>${q.canVouch.map((v) => `<p>${addr(v.address)} in <a href="#/room/${esc(v.room)}">${esc(v.room)}</a> · ${v.vouchers} of ${v.needed} <button class="btn btn-sm" data-vouch="${esc(v.address)}" data-room="${esc(v.room)}">Vouch</button></p>`).join("")}</div>` : ""}
   <div class="two">
     <div><h2>You can vote on</h2>${q.canVote.length ? q.canVote.map((c) => caseCard(c)).join("") : `<p class="muted">Nothing waiting for you.</p>`}</div>
     <div><h2>Your content under review</h2>${q.aboutMe.length ? q.aboutMe.map((c) => caseCard(c)).join("") : `<p class="muted">Nothing of yours has been reported.</p>`}</div>
@@ -693,6 +711,10 @@ async function route() {
       const c = await api("case/" + arg);
       wireCase(+arg, c.room);
     }
+    document.querySelectorAll("[data-vouch]").forEach((b) => b.addEventListener("click", async () => {
+      const room = b.dataset.room || arg;
+      if (await call(net().core, "Vouch", [room, b.dataset.vouch], "Vouched. It's on your record.")) setTimeout(route, 1200);
+    }));
     if (page === "room") $("#join")?.addEventListener("click", async () => { if (await call(net().core, "Join", [arg], `Welcome to ${arg}.`)) setTimeout(route, 1200); });
     if (page === "me" && !arg) {
       $("#me-connect")?.addEventListener("click", async () => { if (await connect()) route(); });

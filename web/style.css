@@ -252,3 +252,8 @@ pre.code { overflow-x: auto; max-width: 100%; }
 #wallet-dlg { max-width: 30rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 1.4rem 1.6rem; }
 #wallet-dlg::backdrop { background: rgba(29,27,22,.45); }
 #wallet-dlg ol { padding-left: 1.2rem; } #wallet-dlg li { margin: .4rem 0; }
+
+.note-line { background: #f3e6c9; border-left: 3px solid var(--amber); padding: .6rem .9rem; border-radius: 0 4px 4px 0; }
+.btn-sm { padding: .2rem .6rem; font-size: .8rem; }
+.precedent p { margin-bottom: .6rem; }
+.t-hide-txt { color: var(--red); } .t-keep-txt { color: var(--green); }

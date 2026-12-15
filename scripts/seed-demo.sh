@@ -31,3 +31,16 @@ call carol $P Appeal tavern 1 "It was a joke between friends, nobody sent anythi
 call bob   $W Post "Selling my old account, DM me"
 call carol $W Report 6 3 "Selling an account"
 call alice $P Vote tavern 3 hide "Account sales lead to scams"
+# Precedent: a second scam under rule 1; its case shows how the room ruled on the first.
+call dave  $W Post "Claim your bonus GNOT at gno-bonus.example before midnight"
+call alice $W Report 7 1 "Same fake-giveaway pattern as case 1"
+# Vouching: a room where newcomers vote only after a member vouches for them.
+call carol $P NewRoom builders "A room for Gno builders. Newcomers vote after one member vouches for them."
+call carol $P SetRules builders "No scams or phishing
+No impersonating other builders
+No spam"
+call carol $P SetVouches builders 1
+call carol $P Graduate builders open 2
+call alice $P Join builders
+call bob   $P Join builders
+call carol $P Vouch builders g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul
