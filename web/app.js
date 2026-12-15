@@ -157,7 +157,7 @@ async function call(pkg, func, args, okMsg) {
   toast("Check Adena to sign…");
   const res = await wal().DoContract({
     messages: [{ type: "/vm.m_call", value: { caller: me, send: "", pkg_path: pkg, func, args: args.map(String) } }],
-    gasFee: 1000000, gasWanted: 30000000,
+    gasFee: 200000, gasWanted: 30000000,
   });
   if (res.status !== "success") {
     toast(cleanErr(res.message || res.data?.message || "The transaction failed"));
