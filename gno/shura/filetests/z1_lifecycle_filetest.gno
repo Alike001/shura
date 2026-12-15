@@ -106,10 +106,8 @@ func main(cur realm) {
 //
 // Hide **2** · Keep **0** · **2** matching votes decide
 //
-// | Member | Vote | Note |
-// |---|---|---|
-// | [g1v9kxj…40gh](/u/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh) | hide | obvious spam |
-// | [g1vfhky…vdhu](/u/g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu) | hide |   |
+// - **hide** · [g1v9kxj…40gh](/u/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh) · obvious spam
+// - **hide** · [g1vfhky…vdhu](/u/g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu)
 //
 // ## Appeal
 //
@@ -117,21 +115,17 @@ func main(cur realm) {
 //
 // Restore **2** · Uphold **0** · **2** matching votes decide. Members who voted the first time sit this one out.
 //
-// | Member | Vote | Note |
-// |---|---|---|
-// | [g1vdshy…sz94](/u/g1vdshymmvta047h6lta047h6lta047h6l2asz94) | restore | license checks out |
-// | [g1v3shv…7d9l](/u/g1v3shve2lta047h6lta047h6lta047h6lel7d9l) | restore |   |
+// - **restore** · [g1vdshy…sz94](/u/g1vdshymmvta047h6lta047h6lta047h6l2asz94) · license checks out
+// - **restore** · [g1v3shv…7d9l](/u/g1v3shve2lta047h6lta047h6lta047h6lel7d9l)
 //
 // ## Timeline
 //
-// | Block | Who | What |
-// |---|---|---|
-// | 123 | [g1wfjhq…6pxh](/u/g1wfjhqmmjw3jhyh6lta047h6lta047h6lw96pxh) | Reported: spam link |
-// | 123 | [g1v9kxj…40gh](/u/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh) | Voted to hide: obvious spam |
-// | 123 | [g1v96hg…950y](/u/g1v96hg6r0wf047h6lta047h6lta047h6lz0950y) | Replied: it is a real shop |
-// | 123 | [g1vfhky…vdhu](/u/g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu) | Voted to hide |
-// | 123 | Shura | Decided to hide: 2 of 2 votes |
-// | 123 | [g1v96hg…950y](/u/g1v96hg6r0wf047h6lta047h6lta047h6lz0950y) | Appealed: my shop is real, here is the license |
-// | 123 | [g1vdshy…sz94](/u/g1vdshymmvta047h6lta047h6lta047h6l2asz94) | Voted to restore: license checks out |
-// | 123 | [g1v3shv…7d9l](/u/g1v3shve2lta047h6lta047h6lta047h6lel7d9l) | Voted to restore |
-// | 123 | Shura | Appeal won, restored: 2 of 2 votes |
+// - block 123 · [g1wfjhq…6pxh](/u/g1wfjhqmmjw3jhyh6lta047h6lta047h6lw96pxh) · Reported: spam link
+// - block 123 · [g1v9kxj…40gh](/u/g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh) · Voted to hide: obvious spam
+// - block 123 · [g1v96hg…950y](/u/g1v96hg6r0wf047h6lta047h6lta047h6lz0950y) · Replied: it is a real shop
+// - block 123 · [g1vfhky…vdhu](/u/g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu) · Voted to hide
+// - block 123 · Shura · Decided to hide: 2 of 2 votes
+// - block 123 · [g1v96hg…950y](/u/g1v96hg6r0wf047h6lta047h6lta047h6lz0950y) · Appealed: my shop is real, here is the license
+// - block 123 · [g1vdshy…sz94](/u/g1vdshymmvta047h6lta047h6lta047h6l2asz94) · Voted to restore: license checks out
+// - block 123 · [g1v3shv…7d9l](/u/g1v3shve2lta047h6lta047h6lta047h6lel7d9l) · Voted to restore
+// - block 123 · Shura · Appeal won, restored: 2 of 2 votes

@@ -125,7 +125,7 @@ func renderRoom(name string) string {
 	case Open:
 		b.WriteString("> [!TIP]\n> This room is **Open**: anyone can join and vote. " + strconv.Itoa(r.Quorum) + " matching votes decide. ")
 		b.WriteString("Members never judge their own content or a report they made.\n\n")
-		b.WriteString("<gno-form exec=\"Join\">\n<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n</gno-form>\n\n")
+		b.WriteString("<gno-form exec=\"Join\">\n<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n</gno-form>\n\n")
 	}
 
 	waiting := collect(r.cases, func(c *Case) bool { return c.Status == StatusOpen || c.Status == StatusAppealed }, 20)
@@ -153,20 +153,16 @@ func renderRoom(name string) string {
 	b.WriteString("\n")
 
 	b.WriteString("<gno-details summary=\"Room history\">\n\n")
-	b.WriteString("| Block | Who | What |\n|---|---|---|\n")
-	for i := len(r.history) - 1; i >= 0; i-- {
-		e := r.history[i]
-		b.WriteString(ufmt.Sprintf("| %d | %s | %s |\n", e.At, who(e.Who), cell(e.What)))
-	}
-	b.WriteString("\n</gno-details>\n\n")
+	writeEntries(&b, r.history, true)
+	b.WriteString("</gno-details>\n\n")
 
 	b.WriteString("<gno-details summary=\"Owner tools\">\n\n")
 	if r.Mode != Open {
 		b.WriteString("**Add a member**\n\n<gno-form exec=\"AddMember\">\n")
-		b.WriteString("<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
 		b.WriteString("<gno-input name=\"member\" placeholder=\"g1... address\" required=\"true\" />\n</gno-form>\n\n")
 		b.WriteString("**Move the room forward** (it never moves back)\n\n<gno-form exec=\"Graduate\">\n")
-		b.WriteString("<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+		b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
 		if r.Mode == Solo {
 			b.WriteString("<gno-select name=\"mode\" value=\"council\" description=\"New mode\" />\n")
 		}
@@ -231,17 +227,24 @@ func renderCase(id int) string {
 			b.WriteString("Members who voted the first time sit this one out.")
 		}
 		b.WriteString("\n\n")
+		if c.Status == StatusAppealed && r.Mode != Solo {
+			if free := r.eligibleForAppeal(c); free < r.Quorum {
+				b.WriteString(ufmt.Sprintf("> [!WARNING]\n> **This appeal needs more judges.** %d member(s) can judge it, and %d votes are needed. ", free, r.Quorum))
+				if r.Mode == Open {
+					b.WriteString("[Join " + r.Name + "](" + roomURL(r.Name) + ") to help decide it.\n\n")
+				} else {
+					b.WriteString("The owner can add members.\n\n")
+				}
+			}
+		}
 		writeBallots(&b, c.Second)
 	}
 
 	// Actions.
 	b.WriteString(actions(r, c))
 
-	b.WriteString("## Timeline\n\n| Block | Who | What |\n|---|---|---|\n")
-	for _, e := range c.Timeline {
-		b.WriteString(ufmt.Sprintf("| %d | %s | %s |\n", e.At, who(e.Who), cell(e.What)))
-	}
-	b.WriteString("\n")
+	b.WriteString("## Timeline\n\n")
+	writeEntries(&b, c.Timeline, false)
 	return b.String()
 }
 
@@ -283,8 +286,8 @@ func actions(r *Room, c *Case) string {
 			b.WriteString("## Appeal\n\n")
 			b.WriteString("If you wrote this, you can ask the room to look again. People who voted the first time will not judge your appeal.\n\n")
 			b.WriteString("<gno-form exec=\"Appeal\">\n")
-			b.WriteString("<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
-			b.WriteString("<gno-input name=\"caseID\" type=\"number\" value=\"" + c.idString() + "\" readonly=\"true\" />\n")
+			b.WriteString("<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n")
+			b.WriteString("<gno-input name=\"caseID\" type=\"number\" placeholder=\"Case\" value=\"" + c.idString() + "\" readonly=\"true\" />\n")
 			b.WriteString("<gno-textarea name=\"reason\" placeholder=\"Why was the decision wrong?\" rows=\"3\" required=\"true\" />\n")
 			b.WriteString("</gno-form>\n\n")
 		}
@@ -313,8 +316,8 @@ func voteHint(r *Room) string {
 
 func voteForm(r *Room, c *Case, yes, no string) string {
 	s := "<gno-form exec=\"Vote\">\n"
-	s += "<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n"
-	s += "<gno-input name=\"caseID\" type=\"number\" value=\"" + c.idString() + "\" readonly=\"true\" />\n"
+	s += "<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n"
+	s += "<gno-input name=\"caseID\" type=\"number\" placeholder=\"Case\" value=\"" + c.idString() + "\" readonly=\"true\" />\n"
 	s += "<gno-select name=\"choice\" value=\"" + yes + "\" description=\"Your vote\" />\n"
 	s += "<gno-select name=\"choice\" value=\"" + no + "\" />\n"
 	s += "<gno-input name=\"note\" placeholder=\"Why? (public, optional)\" />\n"
@@ -324,8 +327,8 @@ func voteForm(r *Room, c *Case, yes, no string) string {
 
 func replyForm(r *Room, c *Case) string {
 	s := "<gno-form exec=\"Reply\">\n"
-	s += "<gno-input name=\"room\" value=\"" + r.Name + "\" readonly=\"true\" />\n"
-	s += "<gno-input name=\"caseID\" type=\"number\" value=\"" + c.idString() + "\" readonly=\"true\" />\n"
+	s += "<gno-input name=\"room\" placeholder=\"Room\" value=\"" + r.Name + "\" readonly=\"true\" />\n"
+	s += "<gno-input name=\"caseID\" type=\"number\" placeholder=\"Case\" value=\"" + c.idString() + "\" readonly=\"true\" />\n"
 	s += "<gno-textarea name=\"text\" placeholder=\"Your side, in public\" rows=\"3\" required=\"true\" />\n"
 	s += "</gno-form>\n\n"
 	return s
@@ -392,9 +395,23 @@ func writeBallots(b *strings.Builder, bs []Ballot) {
 		b.WriteString("No votes yet.\n\n")
 		return
 	}
-	b.WriteString("| Member | Vote | Note |\n|---|---|---|\n")
 	for _, v := range bs {
-		b.WriteString("| " + who(v.Who) + " | " + v.Choice + " | " + cell(v.Note) + " |\n")
+		line := "- **" + v.Choice + "** · " + who(v.Who)
+		if v.Note != "" {
+			line += " · " + sanitize.InlineText(v.Note)
+		}
+		b.WriteString(line + "\n")
+	}
+	b.WriteString("\n")
+}
+
+func writeEntries(b *strings.Builder, es []Entry, newestFirst bool) {
+	for i := range es {
+		e := es[i]
+		if newestFirst {
+			e = es[len(es)-1-i]
+		}
+		b.WriteString(ufmt.Sprintf("- block %d · %s · %s\n", e.At, who(e.Who), sanitize.InlineText(e.What)))
 	}
 	b.WriteString("\n")
 }
@@ -426,14 +443,6 @@ func who(a address) string {
 		return "[" + s[:7] + "…" + s[len(s)-4:] + "](/u/" + s + ")"
 	}
 	return "[" + s + "](/u/" + s + ")"
-}
-
-// cell makes user text safe inside one table cell.
-func cell(s string) string {
-	if s == "" {
-		return " "
-	}
-	return strings.ReplaceAll(sanitize.InlineText(s), "|", "\\|")
 }
 
 // code makes text safe inside a code span.

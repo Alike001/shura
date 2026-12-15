@@ -232,23 +232,14 @@ func (r *Room) assertCanJudge(c *Case, a address, appeal bool) {
 	}
 }
 
-// needed is how many votes on one side decide.
+// needed is how many votes on one side decide. An appeal needs the full
+// quorum too, from members who did not judge the first time: if there are
+// not enough of them yet, the appeal waits for more members.
 func (r *Room) needed(c *Case, appeal bool) int {
 	if r.Mode == Solo {
 		return 1
 	}
-	if !appeal {
-		return r.Quorum
-	}
-	// An appeal panel is whoever is eligible; it may be smaller than the quorum.
-	n := r.eligibleForAppeal(c)
-	if n > r.Quorum {
-		n = r.Quorum
-	}
-	if n < 1 {
-		n = 1
-	}
-	return n
+	return r.Quorum
 }
 
 func (r *Room) eligibleForAppeal(c *Case) int {
