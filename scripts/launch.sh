@@ -13,8 +13,17 @@ esac
 KH=${KEYHOME:+-home $KEYHOME}
 ADDR=$($GNOKEY list $KH | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
 CORE=gno.land/r/$ADDR/shura/$VERSION
-read -rsp "Passphrase for $KEY: " PASS; echo
 pw() { printf '%s\n' "$PASS"; }
+# Ask until the passphrase signs a dry-run transaction (nothing is sent).
+for try in 1 2 3; do
+  IFS= read -rsp "Passphrase for $KEY (typing is hidden): " PASS; echo
+  if pw | $GNOKEY maketx send -to "$ADDR" -send 1ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
+      -broadcast -simulate only -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" >/dev/null 2>&1; then
+    echo "Passphrase OK. Don't type anything else: the rest runs by itself."; break
+  fi
+  echo "That passphrase did not unlock $KEY. Try again ($try/3)."
+  [ "$try" = 3 ] && exit 1
+done
 
 live() { $GNOKEY query vm/qpkgmeta_json -data "$1" -remote "$RPC" 2>/dev/null | grep -q '"status":"live"'; }
 wait_live() {
