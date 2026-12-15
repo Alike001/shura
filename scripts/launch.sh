@@ -41,9 +41,12 @@ call() { local fn=$1; shift; local a=(); for x in "$@"; do a+=(-args "$x"); done
   pw | $GNOKEY maketx call -pkgpath "$CORE" -func "$fn" "${a[@]}" -gas-fee 2000000ugnot -gas-wanted 30000000 \
     -broadcast -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" | grep -E "OK!|Data:" ; }
 
-live "$CORE" || pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" core | grep -E "deploying|OK!|Data:|PKGPATH"
+deploy() { local out; out=$(pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" "$1" 2>&1 || true)
+  grep -E "deploying|OK!|Data:|PKGPATH" <<<"$out" || true
+  if grep -q "Error =--" <<<"$out"; then echo "Deploy of $1 failed (see Data: above). Nothing else was sent." >&2; exit 1; fi; }
+live "$CORE" || deploy core
 wait_live "$CORE"
-live "$CORE/wall" || pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" wall | grep -E "OK!|Data:|PKGPATH"
+live "$CORE/wall" || deploy wall
 wait_live "$CORE/wall"
 
 call NewRoom tavern "The public room behind the Wall. Anyone can join and vote." || true
