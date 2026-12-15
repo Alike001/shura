@@ -1,29 +1,48 @@
 # Shura
 
-**No one decides alone.** Community moderation that any Gno app can plug in.
+**No one decides alone.** Community moderation that any Gno.land app can plug in.
 
-*Shura* is Arabic for "decision by consultation".
+On most apps, one person can make your post disappear and you can't appeal. With Shura, a report opens a **public case**, a room of members **decides together** against written rules, and the author can **appeal** to people who didn't judge the first time. Nothing is ever deleted, and no money is involved. *Shura* is Arabic for "decision by consultation".
 
 | | Link |
 |---|---|
-| **Web app** (any phone, signs with Adena) | **https://shura-xi.vercel.app/** |
-| Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1) |
-| Demo app (the Wall) | [`.../shura/v1/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall) |
-| Mainnet | coming with the final GNOT batch |
+| **Web app** (any phone or laptop, signs with Adena) | **https://shura-xi.vercel.app/** |
+| **Try it with no wallet** (a guided practice case) | https://shura-xi.vercel.app/#/try |
+| Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
+| Demo app that uses it (the Wall) | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
+| Every demo transaction, with GnoScan links | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| Mainnet | added with the final GNOT batch |
+
+## Try it in 60 seconds
+
+**No wallet:** open [Practice](https://shura-xi.vercel.app/#/try). You report a scam post, vote on it as a member, appeal it as the author, and watch a fresh panel decide. Nothing is sent to the chain.
+
+**With a wallet** ([3-minute setup](https://shura-xi.vercel.app/#/start): install Adena, get free test GNOT from [faucet.gno.land](https://faucet.gno.land) on Onyx):
+
+1. Open the [web app](https://shura-xi.vercel.app/) and click **Connect Adena**.
+2. Open **The room** and click **Join tavern** (one approval).
+3. Open a case marked *Under review*, pick **Hide it** or **Keep it**, add a note, and **Cast vote**. The page updates by itself and links your transaction on GnoScan.
+4. On a case marked *Appeal*, vote again if you didn't judge it the first time.
+5. Post on **The Wall**, then report a post and watch a new case open.
+
+**What to look for:** the case page shows who reported, which rule, every vote with its note, the appeal, **precedent** (how the room ruled before under the same rule) and a docket with block heights. The room page shows the rules, a live transparency report, and every member's record. The `builders` room requires a **vouch** before newcomers vote.
 
 ## Evidence: check every claim yourself
 
 | Claim | Where to check |
 |---|---|
-| It is deployed and passed GPAS on testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1 -remote https://rpc.onyx.testnets.gno.land:443` returns `"status":"live"` |
-| A real app uses it | [The Wall](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
-| A case under review, waiting for votes | [Case #3](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/3) |
-| A post hidden by 2 votes, then appealed by its author | [Case #1](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/1): the appeal waits for 2 members who did not vote the first time |
-| A report the room rejected | [Case #2](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:case/2) |
-| Rooms publish rules and a live transparency report | [The tavern room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:room/tavern) |
-| Apps can read everything as JSON | [`api/overview`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/overview), [`api/room/tavern`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/room/tavern), [`api/case/1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1:api/case/1) |
+| It is deployed and passed GPAS on testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.onyx.testnets.gno.land:443` returns `"status":"live"` |
+| A real app uses it | [The Wall](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
+| A case under review, waiting for votes | [Case #3](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/3) |
+| A post hidden by 2 votes, then appealed by its author | [Case #1](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/1): the appeal waits for 2 members who did not vote the first time |
+| A report the room rejected | [Case #2](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/2) |
+| Rooms publish rules and a live transparency report | [The tavern room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/tavern) |
+| Apps can read everything as JSON | [`api/overview`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview), [`api/room/tavern`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/room/tavern), [`api/case/1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/case/1) |
 | It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
 | It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
+| Every demo transaction is real and on-chain | [`docs/EVIDENCE.md`](docs/EVIDENCE.md): each call, its block and a GnoScan link |
+| Precedent works | [Case #4](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
+| Vouching works | [The builders room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
 | The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
 
 **Who made the first cases.** The posts and cases on the testnet Wall were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
@@ -72,12 +91,13 @@ No tokens, no stakes, no money: moderation never touches funds.
 Your app keeps its content. Shura keeps the cases.
 
 ```go
-import "gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura"
+import "gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2"
 
 // 1. Let people report. Shura records your realm's path, so reports cannot be faked for another app.
-func Report(cur realm, id string, reason string) {
+//    rule is the number of the room rule it breaks (0 for "other").
+func Report(cur realm, id string, rule int, reason string) {
 	p := mustGet(id)
-	shura.Flag(cross(cur), "tavern", id, p.Author, p.Text, "/r/you/app:"+id, cur.Previous().Address(), reason)
+	shura.Flag(cross(cur), "tavern", id, p.Author, p.Text, "/r/you/app:"+id, cur.Previous().Address(), rule, reason)
 }
 
 // 2. Respect the decision in Render.
@@ -116,6 +136,25 @@ func main(cur realm) {
 | Case: what was reported, votes with notes, appeal, timeline | `/r/.../shura:case/1` |
 | Integration guide | `/r/.../shura:guide` |
 
+## Read API (JSON)
+
+Any app, bot or website can read Shura without a server: query the realm's render path through any Gno RPC (`vm/qrender`). The web app uses nothing else.
+
+| Path | Returns |
+|---|---|
+| `api/overview` | rooms with stats, cases waiting for a vote, recent decisions |
+| `api/room/<name>` | rules, mode, quorum, vouches, transparency report, members with records and vouchers, cases, history |
+| `api/case/<id>` | the case, every ballot with notes, appeal, precedent, timeline, how many members can still judge the appeal |
+| `api/queue/<address>` | cases this address can vote on, its own content under review, rooms, newcomers it can vouch for |
+
+Realms can call `IsHidden`, `StatusOf`, `CaseOf`, `Notice`, `Rules` and `CanVote` directly.
+
+## Honest limits
+
+- The tavern room is Open with no vouch requirement, so anyone can try voting right away. Real communities should set `SetVouches` before opening, like the builders room.
+- boards2 can't un-hide a thread yet, so a boards2 case that ends in *hide* is final there. Turning the adapter on for the official forum is up to boards2's owners.
+- The demo cases come from our team's four accounts, listed above. We don't count them as users.
+
 ## Design sources
 
 Shura follows the moderation constitution Jae Kwon wrote for his own app, [`kourt`](https://github.com/jaekwon/kourt) (`MODERATION.md`): moderation is render-layer only, every act is attributed and logged, m-of-n moderator sets, and appeals. That design is locked inside one app. Shura makes it reusable by every app.
@@ -126,7 +165,9 @@ Shura follows the moderation constitution Jae Kwon wrote for his own app, [`kour
 gno/shura/          core realm: rooms, cases, votes, appeals, read API, boards2 adapter, pages
 gno/shura/wall/     demo app and reference integration
 web/                the web app (static: index.html, style.css, app.js)
-scripts/launch.sh   one-shot launch: deploy, open the tavern room with its rules
+scripts/launch.sh   one-shot launch: deploy core and Wall, open the tavern room with its rules
+scripts/seed-demo.sh   demo cases (team accounts), logs every transaction hash
+scripts/evidence.py    turns that log into docs/EVIDENCE.md with GnoScan links
 gno/shura/filetests 17 tests: full lifecycle, every recusal rule, appeals quorum, boards2
 scripts/deploy.sh   deploy to onyx, mainnet or a local node under your address
 scripts/seed-local.sh  demo scene for a local gnodev node
@@ -143,9 +184,11 @@ cd examples && gno test ./gno.land/r/dev/shura/
 ## Deploy
 
 ```sh
-scripts/deploy.sh onyx <key> core   # then, once Shura is live:
-scripts/deploy.sh onyx <key> wall
+scripts/launch.sh onyx <key>     # deploys .../shura/v2 and .../shura/v2/wall, opens the tavern room
+scripts/launch.sh main <key>     # the same on mainnet (gnoland-1)
 ```
+
+The script checks your key's password with a dry run first, waits for each package to pass GPAS, and stops at the first error.
 
 ## License
 

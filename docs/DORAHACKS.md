@@ -5,10 +5,11 @@
 **Tagline (one line):** No one decides alone: community moderation any Gno app can plug in.
 
 **Deployment (put at the top of Details):**
-- Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1
-- Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v1/wall
+- Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2
+- Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall
 - Mainnet: added after the final GNOT batch
-- **Web app: https://shura-xi.vercel.app/**
+- **Web app: https://shura-xi.vercel.app/** (try a practice case with no wallet: https://shura-xi.vercel.app/#/try)
+- On-chain evidence, every demo transaction with a GnoScan link: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md
 - Code: https://github.com/Alike001/shura
 
 **Details:**
@@ -29,6 +30,8 @@ Any realm integrates in three lines (Flag, IsHidden, Notice). The Wall is a live
 Every room publishes written rules (reports cite one; rules freeze once a room is Open) and a live transparency report: cases, hidden, kept, appeals won, average time to decide.
 
 The web app is one static page with no install and no server: it reads the chain through the realm's JSON API and signs with Adena. Cases look like case files with a stamp, votes fill council seats, and every step is on a docket. gno.land's own pages work too, as a fallback on any device.
+
+Every case shows precedent: how the room ruled before under the same rule. Open rooms can require vouches from members before newcomers vote, so one person cannot vote with many addresses.
 
 No tokens, no stakes: moderation never touches funds.
 

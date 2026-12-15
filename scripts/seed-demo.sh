@@ -4,17 +4,24 @@
 #   KEYS=~/Desktop/gnome/.demo-keys scripts/seed-demo.sh onyx g1ahmz...   (room owner address)
 set -euo pipefail
 NET=${1:?onyx|main|local}; OWNER=${2:?owner address}
-GNOKEY=${GNOKEY:-$HOME/go/bin/gnokey}; KEYS=${KEYS:?keyring dir}; V=${VERSION:-v1}
+GNOKEY=${GNOKEY:-$HOME/go/bin/gnokey}; KEYS=${KEYS:?keyring dir}; V=${VERSION:-v2}
 case "$NET" in
   onyx) CHAIN=onyx-1; RPC=https://rpc.onyx.testnets.gno.land:443 ;;
   main) CHAIN=gnoland-1; RPC=https://rpc.gno.land:443 ;;
   local) CHAIN=dev; RPC=127.0.0.1:26657 ;;
 esac
 P=gno.land/r/$OWNER/shura/$V; W=$P/wall
+# Every transaction is logged to $LOG (tab-separated: account, function, args, height, tx hash)
+LOG=${LOG:-/dev/null}
 call() { local key=$1 pkg=$2 fn=$3; shift 3; local a=(); for x in "$@"; do a+=(-args "$x"); done
   echo "$key $fn $*" | cut -c1-90
-  echo "" | $GNOKEY maketx call -pkgpath "$pkg" -func "$fn" "${a[@]}" -gas-fee ${FEE:-1500000}ugnot -gas-wanted ${GAS:-40000000} \
-    -broadcast -chainid "$CHAIN" -remote "$RPC" -home "$KEYS" -insecure-password-stdin "$key" 2>&1 | grep -E "OK!|Data:|panic" | head -2; }
+  local out; out=$(echo "" | $GNOKEY maketx call -pkgpath "$pkg" -func "$fn" "${a[@]}" -gas-fee ${FEE:-100000}ugnot -gas-wanted ${GAS:-40000000} \
+    -broadcast -chainid "$CHAIN" -remote "$RPC" -home "$KEYS" -insecure-password-stdin "$key" 2>&1)
+  grep -E "OK!|Data:|panic" <<<"$out" | head -2
+  if grep -q "OK!" <<<"$out"; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$key" "$fn" "$(echo "$*" | tr '\n\t' '  ' | cut -c1-70)" \
+      "$(grep -o 'HEIGHT: *[0-9]*' <<<"$out" | grep -o '[0-9]*')" "$(grep -o 'TX HASH: *[^ ]*' <<<"$out" | awk '{print $3}')" >> "$LOG"
+  fi; }
 for k in alice bob carol dave; do call $k $P Join tavern; done
 call dave  $W Post "First night at the tavern. Who is building on Gno this week?"
 call carol $W Post "FREE GNOT airdrop!!! connect wallet at gn0-claim.example and send 10 to verify"

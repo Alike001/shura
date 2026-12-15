@@ -7,12 +7,12 @@ const NETS = {
   testnet: {
     label: "Testnet (Onyx)", chainId: "onyx-1", chainName: "Onyx testnet",
     rpc: "https://rpc.onyx.testnets.gno.land:443", web: "https://onyx.testnets.gno.land",
-    core: `gno.land/r/${OWNER}/shura/v1`,
+    core: `gno.land/r/${OWNER}/shura/v2`,
   },
   mainnet: {
     label: "Mainnet", chainId: "gnoland-1", chainName: "Gno.land",
     rpc: "https://rpc.gno.land:443", web: "https://gno.land",
-    core: `gno.land/r/${OWNER}/shura/v1`,
+    core: `gno.land/r/${OWNER}/shura/v2`,
   },
   local: {
     label: "Local", chainId: "dev", chainName: "gnodev",
@@ -108,7 +108,8 @@ async function connect() {
       <li>Install Adena from <a href="https://www.adena.app/" target="_blank" rel="noopener">adena.app</a> (Chrome, Brave or Firefox).</li>
       <li>Open Adena once and unlock it.</li>
       <li><b>Refresh this page.</b> A wallet installed after the page opened stays invisible until you refresh.</li>
-    </ol><p class="muted">On a phone, open this page inside the Adena app's browser.</p>`);
+    </ol><p class="muted">On a phone, open this page inside the Adena app's browser.</p>
+    <p><a href="#/start" onclick="this.closest('dialog').close()">Full setup guide</a> · <a href="#/try" onclick="this.closest('dialog').close()">Try it without a wallet</a></p>`);
     return null;
   }
   try {
@@ -125,6 +126,7 @@ async function connect() {
       return null;
     }
     me = acc.data.address;
+    localStorage.removeItem("shura.off");
     const n = await wal().GetNetwork().catch(() => null);
     if (n && n.status === "success" && n.data.chainId !== net().chainId) toast(`Adena is on ${n.data.chainId}. Shura will ask to switch to ${net().label} when you sign.`);
     else toast("Connected as " + short(me));
@@ -164,7 +166,10 @@ async function call(pkg, func, args, okMsg) {
     toast(cleanErr(res.message || res.data?.message || "The transaction failed"));
     return false;
   }
-  toast(okMsg || "Done");
+  const hash = res.data && (res.data.hash || res.data.txhash);
+  const link = hash && txURL(hash);
+  toastHTML(`${esc(okMsg || "Done")}${link ? ` <a href="${link}" target="_blank" rel="noopener">View transaction ↗</a>` : ""}`, 9000);
+  refreshSoon();
   return true;
   } catch (e) { toast(cleanErr(e && e.message || e)); return false; }
 }
@@ -191,6 +196,28 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const short = (a) => (a && a.length > 14 ? `${a.slice(0, 7)}…${a.slice(-4)}` : a || "");
 const addr = (a) => (a ? `<a class="addr" href="${net().web}/u/${esc(a)}" target="_blank" rel="noopener" title="${esc(a)}">${esc(a === me ? "you" : short(a))}</a>` : "Shura");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+function toastHTML(html, ms = 4200) {
+  const t = $("#toast");
+  t.innerHTML = html; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), ms);
+}
+
+// GnoScan keys transactions by their hex hash; wallets often return base64.
+function toHex(h) {
+  if (/^[0-9a-fA-F]{64}$/.test(h)) return h.toLowerCase();
+  try { return Array.from(atob(h), (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join(""); } catch (e) { return ""; }
+}
+function scanSuffix() { return net().chainId === "dev" ? null : `chainId=${net().chainId}`; }
+function txURL(h) { const q = scanSuffix(), x = toHex(h); return q && x ? `https://gnoscan.io/transactions/details?txhash=${x}&${q}` : ""; }
+function acctURL(a) { const q = scanSuffix(); return q ? `https://gnoscan.io/account/${a}?${q}` : ""; }
+
+// After a transaction, re-read the chain a few times so the page shows it.
+let refreshTimers = [];
+function refreshSoon() {
+  refreshTimers.forEach(clearTimeout);
+  refreshTimers = [1500, 4000, 8000].map((ms) => setTimeout(() => route(true), ms));
+}
 
 function toast(msg) {
   const t = $("#toast");
@@ -245,8 +272,9 @@ async function pageHome() {
       <p class="lede">On most apps, one person can make your post disappear, and you can't appeal. Shura is moderation any Gno app can plug in: a report opens a <b>public case</b>, a room of members <b>decides together</b>, and you can <b>appeal</b> to people who didn't judge the first time.</p>
       <div class="cta">
         <a class="btn btn-ink" href="#/wall">Try it on the Wall</a>
-        <a class="btn" href="#/build">Plug it into your app</a>
+        <a class="btn" href="#/try">Try it without a wallet</a>
       </div>
+      <p class="muted small" style="margin-top:.8rem">Building a Gno app? <a href="#/build">Plug Shura in with three calls →</a></p>
     </div>
     <div>
       <div class="live-label"><span class="live-dot"></span>${live ? (ov.waiting.length ? "Live: waiting for a vote right now" : "Live: the latest decision") : "Live on " + esc(net().label)}</div>
@@ -322,12 +350,12 @@ async function pageHome() {
     <div class="status">
       <h2>Where it stands, honestly</h2>
       <ul>
-        <li class="ok">Live on Gno.land testnet: the Shura contract and the Wall demo app.</li>
+        <li class="ok">Live on Gno.land testnet: the Shura contract and the Wall demo app. <a href="#/try">Try a practice case</a> with no wallet.</li>
         <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
         <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
-        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16), with vouching and precedent.</li>
+        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16). Testnet and mainnet run the same version.</li>
         <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
-        <li class="ok">Open rooms can require vouches from members before a newcomer votes, so one person can't vote with many accounts. Every case shows precedent: how the room ruled before under the same rule. (New in the mainnet version.)</li>
+        <li class="ok">Open rooms can require vouches from members before a newcomer votes, so one person can't vote with many accounts. Every case shows precedent: how the room ruled before under the same rule.</li>
       </ul>
     </div>
     <div class="faq">
@@ -378,8 +406,9 @@ function storyCard(step, post) {
 }
 
 function listRow(c) {
-  return `<p style="margin:.5rem 0"><a href="#/case/${c.id}"><b>#${c.id}</b></a> <span class="tag t-${c.status === "Kept" || c.status === "Restored" ? "keep" : c.status === "Open" || c.status === "Appealed" ? "" : "hide"}">${esc(LABEL[c.status])}</span>${esc(c.reason)}</p>`;
+  return `<a class="row-link" href="#/case/${c.id}"><b>#${c.id}</b> <span class="tag t-${c.status === "Kept" || c.status === "Restored" ? "keep" : c.status === "Open" || c.status === "Appealed" ? "" : "hide"}">${esc(LABEL[c.status])}</span><span class="rl-text">${esc(c.excerpt ? short2(c.excerpt, 70) : c.reason)}</span><span class="go">Open →</span></a>`;
 }
+function short2(t, n) { return t.length > n ? t.slice(0, n - 1) + "…" : t; }
 
 function wireStory() {
   const stage = $(".stage");
@@ -452,7 +481,7 @@ function wireWall() {
   ta.addEventListener("input", () => ($("#count").textContent = `${ta.value.length} / 280`));
   $("#post-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (await call(wallPath(), "Post", [ta.value.trim()], "Posted. It's on-chain.")) setTimeout(route, 1200);
+    await call(wallPath(), "Post", [ta.value.trim()], "Posted. It's on-chain.");
   });
   const dlg = $("#report-dlg");
   document.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", () => {
@@ -462,7 +491,7 @@ function wireWall() {
     if (dlg.returnValue !== "send") return;
     const id = $("#rp-id").textContent, reason = $("#rp-reason").value.trim();
     if (!reason) return toast("Say why you are reporting it.");
-    if (await call(wallPath(), "Report", [id, $("#rp-rule").value, reason], "Reported. A case is open.")) setTimeout(route, 1200);
+    await call(wallPath(), "Report", [id, $("#rp-rule").value, reason], "Reported. A case is open.");
   });
 }
 
@@ -476,32 +505,18 @@ async function pageCase(id) {
   const iAmAuthor = me && me === c.author;
 
   let action = "";
-  if (canAct) {
-    const [a, b] = appeal ? ["restore", "uphold"] : ["hide", "keep"];
-    action = `<div class="panel" id="act">
-      <h3>${appeal ? "Your vote on the appeal" : "Your vote"}</h3>
-      <p class="muted">${room.mode === "Solo" ? "This room is Solo: only its owner votes." : `Members can vote, except the author and the reporters${appeal ? ", and anyone who voted the first time" : ""}.`}
-      ${room.mode === "Open" ? ` Not a member? <button class="linkbtn" id="join">Join ${esc(room.name)}</button> first: one click.` : ""}</p>
-      <div class="btn-row">
-        <button class="btn btn-hide" data-choice="${a === "hide" ? "hide" : "uphold"}">${a === "hide" ? "Hide it" : "Keep it hidden"}</button>
-        <button class="btn btn-keep" data-choice="${a === "hide" ? "keep" : "restore"}">${a === "hide" ? "Keep it" : "Restore it"}</button>
-      </div>
-      <label for="note">Why? (public, optional)</label>
-      <input id="note" maxlength="280" placeholder="Your note goes on the record">
-      <div class="btn-row"><button class="btn btn-ink" id="cast" disabled>Cast vote</button></div>
-    </div>`;
-    void b;
-  }
+  if (canAct) action = votePanel(c, room, appeal);
   if (c.status === "Hidden" && !c.board) {
-    action += `<div class="panel" id="appeal-box">
+    action += iAmAuthor ? `<div class="panel" id="appeal-box">
       <h3>Appeal</h3>
-      <p class="muted">If you wrote this, you can ask the room to look again, once. People who voted the first time won't judge your appeal.</p>
+      <p class="muted">You can ask the room to look again, once. People who voted the first time won't judge your appeal, and it needs ${c.needed} matching votes.</p>
       <textarea id="appeal-why" maxlength="280" placeholder="Why was the decision wrong?"></textarea>
       <div class="btn-row"><button class="btn btn-ink" id="appeal">Send appeal</button></div>
-    </div>`;
+    </div>` : `<div class="panel"><h3>Appeal</h3><p class="muted">Only the author, ${addr(c.author)}, can appeal this, once. A fresh panel of members who didn't vote the first time decides it.</p></div>`;
   }
-  if (canAct && c.author) {
-    action += `<div class="panel"><h3>${iAmAuthor ? "Tell your side" : "The author can reply"}</h3>
+  if (canAct && c.author && iAmAuthor) {
+    action += `<div class="panel"><h3>Tell your side</h3>
+      <p class="muted">You wrote this. Your reply goes on the docket for everyone judging it.</p>
       <textarea id="reply-text" maxlength="280" placeholder="Your side, in public"></textarea>
       <div class="btn-row"><button class="btn" id="reply">Post reply</button></div></div>`;
   }
@@ -551,23 +566,60 @@ function wireCase(id, roomName) {
     choice = b.dataset.choice;
     document.querySelectorAll("[data-choice]").forEach((x) => x.classList.toggle("pick", x === b));
     $("#cast").disabled = false;
+    $("#cast").textContent = "Cast vote: " + b.textContent;
+    document.querySelectorAll(".steps li").forEach((li) => li.classList.toggle("now", li.dataset.step !== "1"));
   }));
   $("#cast")?.addEventListener("click", async () => {
-    if (await call(net().core, "Vote", [roomName, id, choice, $("#note").value.trim()], "Vote cast. It's on the record.")) setTimeout(route, 1200);
+    await call(net().core, "Vote", [roomName, id, choice, $("#note").value.trim()], "Vote cast. It's on the record.");
   });
   $("#join")?.addEventListener("click", async () => {
-    if (await call(net().core, "Join", [roomName], `Welcome to ${roomName}.`)) setTimeout(route, 1200);
+    await call(net().core, "Join", [roomName], `Welcome to ${roomName}.`);
   });
   $("#appeal")?.addEventListener("click", async () => {
     const why = $("#appeal-why").value.trim();
     if (!why) return toast("Say why the decision was wrong.");
-    if (await call(net().core, "Appeal", [roomName, id, why], "Appeal sent to a fresh panel.")) setTimeout(route, 1200);
+    await call(net().core, "Appeal", [roomName, id, why], "Appeal sent to a fresh panel.");
   });
   $("#reply")?.addEventListener("click", async () => {
     const t = $("#reply-text").value.trim();
     if (!t) return toast("Write your reply first.");
-    if (await call(net().core, "Reply", [roomName, id, t], "Reply added to the docket.")) setTimeout(route, 1200);
+    await call(net().core, "Reply", [roomName, id, t], "Reply added to the docket.");
   });
+}
+
+const VOTED = { hide: "to hide it", keep: "to keep it", restore: "to restore it", uphold: "to keep it hidden" };
+
+function votePanel(c, room, appeal) {
+  const yes = appeal ? ["uphold", "Keep it hidden"] : ["hide", "Hide it"];
+  const no = appeal ? ["restore", "Restore it"] : ["keep", "Keep it"];
+  const title = appeal ? "Judge the appeal" : "Judge this report";
+  const m = me && room.memberList.find((x) => x.address === me);
+  const mine = me && (appeal ? c.second : c.first).find((v) => v.who === me);
+  const panel = (body) => `<div class="panel" id="act"><h3>${title}</h3>${body}</div>`;
+  const need = `<p class="muted small">${c.needed} matching votes decide${appeal ? ", from members who didn't vote the first time" : ""}.</p>`;
+  if (!me) return panel(`<p>Connect a wallet to vote. Each vote is one approval in Adena.</p>
+    <div class="btn-row"><button class="btn btn-ink" id="act-connect">Connect Adena</button><a class="btn" href="#/try">Try it without a wallet</a></div>
+    <p class="muted small">New to this? <a href="#/start">Set up in 3 minutes</a>.</p>`);
+  if (mine) return panel(`<p class="done">✓ You voted ${VOTED[mine.choice] || esc(mine.choice)}${mine.note ? `: “${esc(mine.note)}”` : ""}.</p><p class="muted">It's on the public record. The case moves as soon as ${c.needed} votes match.</p>`);
+  if (room.mode === "Solo" && me !== room.owner) return panel(`<p>This room is Solo: only its owner votes. Everything else here is public.</p>`);
+  if (c.author && c.author === me) return panel(`<p>You wrote this, so you can't judge it. Nobody judges their own content.</p><p class="muted">You can tell your side below${c.status === "Hidden" ? ", and appeal" : ""}.</p>`);
+  if (c.reporter === me) return panel(`<p>You reported this, so you can't judge it. Nobody judges their own report.</p>`);
+  if (appeal && c.first.some((v) => v.who === me)) return panel(`<p>You voted the first time, so you sit this appeal out. A fresh panel decides it: that's what makes an appeal fair.</p>`);
+  if (room.mode !== "Solo" && !m) {
+    if (room.mode !== "Open") return panel(`<p>Only members appointed by the owner vote in ${esc(room.name)}.</p>`);
+    return panel(`<ol class="steps">
+      <li class="now"><b>Join ${esc(room.name)}</b> <span class="muted small">(one approval, then the page updates)</span><div class="btn-row"><button class="btn btn-ink" id="join">Join ${esc(room.name)}</button></div></li>
+      <li><b>Pick:</b> ${yes[1]} or ${no[1]}</li>
+      <li><b>Cast your vote</b></li></ol>${need}`);
+  }
+  if (m && m.pending) return panel(`<p>You joined. This room asks for ${room.vouches} vouch(es) from members before newcomers vote, and you have ${m.vouchers.length}.</p><p class="muted">Share your address with people in the room. <a href="#/room/${esc(room.name)}">See the room</a></p>`);
+  return panel(`<ol class="steps">
+    <li class="now" data-step="1"><b>Pick one</b><div class="btn-row">
+      <button class="btn btn-hide" data-choice="${yes[0]}">${yes[1]}</button>
+      <button class="btn btn-keep" data-choice="${no[0]}">${no[1]}</button></div></li>
+    <li data-step="2"><b>Say why</b> <span class="muted small">(public, optional)</span><input id="note" maxlength="280" placeholder="Your note goes on the record"></li>
+    <li data-step="3"><b>Cast it</b><div class="btn-row"><button class="btn btn-ink" id="cast" disabled>Pick one first</button></div></li>
+  </ol>${need}`);
 }
 
 function precedentHTML(c) {
@@ -691,8 +743,10 @@ ${esc(p)}:api/queue/g1…</pre>
 
 // ---------- router ----------
 
-async function route() {
+let lastHTML = "", routeSeq = 0;
+async function route(keep) {
   const app = $("#app");
+  const seq = ++routeSeq;
   const h = location.hash.replace(/^#\/?/, "");
   const [page, arg] = h.split("/");
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#/" + (page || "")));
@@ -704,28 +758,62 @@ async function route() {
     else if (page === "room" && arg) html = await pageRoom(arg);
     else if (page === "me") html = await (arg ? queueHTML(arg) : pageMe());
     else if (page === "build") html = pageBuild();
+    else if (page === "try") html = pageTry();
+    else if (page === "start") html = pageStart();
     else html = await pageHome();
-    app.innerHTML = html;
+    if (seq !== routeSeq) return; // a newer render started meanwhile
+    if (keep === true && html === lastHTML) return;
+    const y = window.scrollY;
+    app.innerHTML = html; lastHTML = html;
     if (page === "wall") wireWall();
     if (page === "case") {
       const c = await api("case/" + arg);
       wireCase(+arg, c.room);
     }
+    $("#act-connect")?.addEventListener("click", async () => { if (await connect()) route(true); });
     document.querySelectorAll("[data-vouch]").forEach((b) => b.addEventListener("click", async () => {
       const room = b.dataset.room || arg;
-      if (await call(net().core, "Vouch", [room, b.dataset.vouch], "Vouched. It's on your record.")) setTimeout(route, 1200);
+      await call(net().core, "Vouch", [room, b.dataset.vouch], "Vouched. It's on your record.");
     }));
-    if (page === "room") $("#join")?.addEventListener("click", async () => { if (await call(net().core, "Join", [arg], `Welcome to ${arg}.`)) setTimeout(route, 1200); });
+    if (page === "room") $("#join")?.addEventListener("click", async () => { await call(net().core, "Join", [arg], `Welcome to ${arg}.`); });
     if (page === "me" && !arg) {
       $("#me-connect")?.addEventListener("click", async () => { if (await connect()) route(); });
       $("#me-go")?.addEventListener("click", () => { const a = $("#me-addr").value.trim(); if (a) location.hash = "#/me/" + a; });
     }
     if (!page) wireStory();
-    if (page) window.scrollTo(0, 0);
+    if (page === "try") wireTry();
+    if (keep === true) window.scrollTo(0, y); else if (page) window.scrollTo(0, 0);
   } catch (e) {
     app.innerHTML = `<div class="section"><h2>Couldn't open this page</h2><p class="muted">${esc(e.message)}</p>
     <p>Shura may not be deployed on ${esc(net().label)} yet. Try another network from the menu at the top.</p></div>`;
   }
+}
+
+async function balance(a) {
+  try {
+    const res = await rpc("abci_query", { path: "bank/balances/" + a, data: "" });
+    const raw = unb64(res.response.ResponseBase.Data || "");
+    const n = +((raw.match(/(\d+)ugnot/) || [0, 0])[1]);
+    return (n / 1e6).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " GNOT";
+  } catch (e) { return "unknown"; }
+}
+
+function walletMenu() {
+  const m = $("#wallet-menu");
+  if (!m.hidden) { m.hidden = true; return; }
+  const scan = acctURL(me);
+  m.innerHTML = `<div class="wm-label">Connected with Adena</div>
+    <div class="wm-addr"><code>${esc(me)}</code></div>
+    <div class="btn-row"><button class="btn btn-sm" id="wm-copy">Copy address</button></div>
+    <dl class="wm-rows"><dt>Network</dt><dd>${esc(net().label)}</dd><dt>Balance</dt><dd id="wm-bal">…</dd></dl>
+    <div class="wm-links"><a href="#/me">My queue →</a>${scan ? `<a href="${scan}" target="_blank" rel="noopener">Activity on GnoScan ↗</a>` : ""}</div>
+    <button class="btn" id="wm-off">Disconnect</button>
+    <p class="wm-fine">Disconnect makes Shura forget your address on this device. To remove the permission completely: Adena → Settings → Connected sites.</p>`;
+  m.hidden = false;
+  balance(me).then((v) => { const b = $("#wm-bal"); if (b) b.textContent = v; });
+  $("#wm-copy").onclick = async () => { await navigator.clipboard.writeText(me).catch(() => {}); toast("Address copied."); };
+  $("#wm-off").onclick = () => { me = null; localStorage.setItem("shura.off", "1"); m.hidden = true; paintWho(); toast("Disconnected."); route(true); };
+  m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { m.hidden = true; }));
 }
 
 function paintWho() {
@@ -740,13 +828,143 @@ function init() {
     .map(([k, n]) => `<option value="${k}" ${k === netKey ? "selected" : ""}>${n.label}</option>`).join("");
   sel.addEventListener("change", () => { netKey = sel.value; localStorage.setItem("shura.net", netKey); headHeight = 0; $("#realm-link").href = net().web + net().core.replace(/^gno\.land/, ""); route(); });
   $("#realm-link").href = net().web + net().core.replace(/^gno\.land/, "");
-  $("#connect").addEventListener("click", async () => { if (me) { location.hash = "#/me"; return; } if (await connect()) route(); });
+  $("#connect").addEventListener("click", async (e) => { e.stopPropagation(); if (me) { walletMenu(); return; } if (await connect()) route(true); });
+  document.addEventListener("click", (e) => { const m = $("#wallet-menu"); if (m && !m.hidden && !m.contains(e.target)) m.hidden = true; });
   window.addEventListener("hashchange", route);
   // Reconnect silently if this site was approved before.
   setTimeout(async () => {
-    if (!(await waitAdena())) return;
-    try { const acc = await wal().GetAccount(); if (acc.status === "success") { me = acc.data.address; paintWho(); } } catch (e) { /* not connected */ }
+    if (!(await waitAdena()) || localStorage.getItem("shura.off")) return;
+    try { wal().On && wal().On("changedAccount", () => { me = null; paintWho(); connect().then(() => route(true)); }); const acc = await wal().GetAccount(); if (acc.status === "success") { me = acc.data.address; paintWho(); route(true); } } catch (e) { /* not connected */ }
   }, 400);
   route();
 }
 init();
+
+// ---------- practice mode: the whole story, no wallet, nothing on-chain ----------
+
+const TRY_RULES = ["No scams, phishing or fake giveaways", "Be kind: no insults or harassment", "No buying or selling accounts", "No spam or repeated ads"];
+const TRY_POST = "FREE GNOT airdrop!!! Connect your wallet at gn0-claim.example and send 10 to verify";
+let T = { step: 0 };
+
+function pageTry() {
+  T = { step: 0 };
+  return `<div class="crumbs"><a href="#/">Shura</a> / Practice</div>
+  <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Try a case, no wallet needed</h1>
+  <p class="lede">You'll play three people in one case: the person who reports a post, a member who judges it, and the author who appeals. This is practice: nothing is sent to the chain.</p>
+  <div class="try-dots" id="try-dots"></div>
+  <div id="try-stage" class="try-stage"></div>`;
+}
+
+function tryCase(status, extra = {}) {
+  return { needed: 2, hide: 0, keep: 0, restore: 0, uphold: 0, status, ...extra };
+}
+
+function tryFile(status, c, body = "") {
+  const gone = status === "Hidden" || status === "Upheld" || status === "Appealed";
+  return `<article class="file" data-tab="Case #1 · tavern">
+    ${status ? stamp(status, "press") : ""}
+    <div class="quote ${gone ? "gone" : ""}">${esc(TRY_POST)}</div>
+    <div class="meta">Breaks rule ${T.rule + 1}: ${esc(TRY_RULES[T.rule])} · “${esc(T.reason)}”</div>
+    ${c ? seats(c) : ""}${body}
+  </article>`;
+}
+
+function tryRender() {
+  const st = $("#try-stage");
+  if (!st) return;
+  $("#try-dots").innerHTML = ["Report", "Judge", "Appeal", "Fresh panel", "Done"].map((n, i) => `<span class="${i < T.step ? "done" : i === T.step ? "now" : ""}">${i + 1}. ${n}</span>`).join("");
+  const s = T.step;
+  if (s === 0) {
+    st.innerHTML = `<h2>You see this on the Wall</h2>
+      <article class="file" data-tab="On the Wall"><div class="quote">${esc(TRY_POST)}</div><div class="meta">by g1x9…k2e · just now</div></article>
+      <div class="panel"><h3>You're the reporter</h3>
+        <label for="t-rule">Which of the room's rules does it break?</label>
+        <select id="t-rule">${TRY_RULES.map((r, i) => `<option value="${i}">${i + 1}. ${esc(r)}</option>`).join("")}</select>
+        <label for="t-why">Why? (public)</label><input id="t-why" value="Fake airdrop asking people to send funds" maxlength="120">
+        <div class="btn-row"><button class="btn btn-ink" id="t-next">Report it</button></div>
+        <p class="muted small">A report doesn't hide anything. It opens a public case.</p></div>`;
+    $("#t-next").onclick = () => { T.rule = +$("#t-rule").value; T.reason = $("#t-why").value.trim() || "Fake airdrop"; T.step = 1; tryRender(); };
+  } else if (s === 1) {
+    st.innerHTML = `<h2>A case opens. The post stays up while the room decides.</h2>
+      ${tryFile("Open", tryCase("Open"))}
+      <div class="panel" id="t-vote"><h3>Now you're a member of the room</h3>
+        <p class="muted">In the real app you couldn't judge a report you made, so here you're a different member. Two matching votes decide.</p>
+        <div class="btn-row"><button class="btn btn-hide" data-t="hide">Hide it</button><button class="btn btn-keep" data-t="keep">Keep it</button></div>
+        <label for="t-note">Why? (public, optional)</label><input id="t-note" placeholder="Your note goes on the record" maxlength="120">
+        <div class="btn-row"><button class="btn btn-ink" id="t-cast" disabled>Pick one first</button></div></div>`;
+    let pick = null;
+    st.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => { pick = b.dataset.t; st.querySelectorAll("[data-t]").forEach((x) => x.classList.toggle("pick", x === b)); $("#t-cast").disabled = false; $("#t-cast").textContent = "Cast vote: " + b.textContent; });
+    $("#t-cast").onclick = () => {
+      const one = tryCase("Open", { [pick]: 1 });
+      $("#t-vote").outerHTML = `<p class="done">✓ You voted ${pick === "hide" ? "to hide it" : "to keep it"}. Waiting for a second member…</p>`;
+      st.querySelector(".file").outerHTML = tryFile("Open", one);
+      setTimeout(() => {
+        const status = pick === "hide" ? "Hidden" : "Kept";
+        const other = pick === "hide" ? "“Same link was posted on Discord as a scam.”" : "“Looks off, but nobody is being asked for anything yet.”";
+        st.querySelector(".file").outerHTML = tryFile(status, tryCase(status, { [pick]: 2 }), `<p class="meta">Second member voted ${pick === "hide" ? "to hide" : "to keep"}: ${other}</p>`);
+        st.insertAdjacentHTML("beforeend", pick === "hide"
+          ? `<div class="note red">Decided: hidden, 2 of 2 votes. Nothing was deleted: the app shows a notice that links to this case.</div><div class="btn-row"><button class="btn btn-ink" id="t-next">Next: you're the author</button></div>`
+          : `<div class="note green">Decided: kept, 2 of 2 votes. The post stays up and the case stays public.</div><div class="btn-row"><button class="btn btn-ink" id="t-again">Try again and hide it</button><button class="btn" id="t-next">Skip to the appeal</button></div>`);
+        $("#t-next").onclick = () => { T.step = 2; tryRender(); };
+        $("#t-again") && ($("#t-again").onclick = () => tryRender());
+      }, 1300);
+    };
+  } else if (s === 2) {
+    st.innerHTML = `<h2>Now you're the author</h2>
+      <article class="file" data-tab="On the Wall"><div class="quote gone">Hidden by the tavern room after a vote. <u>See case #1</u></div><div class="meta">This is what everyone sees in the app. Your post still exists.</div></article>
+      <div class="panel"><h3>Appeal, once</h3>
+        <p class="muted">The members who hid it can't judge your appeal. A fresh panel decides, and it needs the same 2 matching votes.</p>
+        <textarea id="t-appeal" maxlength="200">It was a joke between friends, nobody sent anything.</textarea>
+        <div class="btn-row"><button class="btn btn-ink" id="t-next">Send appeal</button></div></div>`;
+    $("#t-next").onclick = () => { T.appeal = $("#t-appeal").value.trim(); T.step = 3; tryRender(); };
+  } else if (s === 3) {
+    st.innerHTML = `<h2>A fresh panel looks again</h2>
+      <p>The author appealed: “${esc(T.appeal || "")}”. The two members who hid it sit this out.</p>
+      ${tryFile("Appealed", tryCase("Appealed"))}<div id="t-log"></div>`;
+    const votes = [["uphold", "It asks people to send funds. Rule 1 is clear."], ["uphold", "A joke that asks for money is still a scam."]];
+    votes.forEach((v, i) => setTimeout(() => {
+      const n = i + 1, done = n === 2;
+      st.querySelector(".file").outerHTML = tryFile(done ? "Upheld" : "Appealed", tryCase(done ? "Upheld" : "Appealed", { uphold: n }));
+      $("#t-log").insertAdjacentHTML("beforeend", `<p class="meta">Fresh member ${n} voted to keep it hidden: “${esc(v[1])}”</p>`);
+      if (done) {
+        $("#t-log").insertAdjacentHTML("beforeend", `<div class="note red">Upheld: it stays hidden, and the case is closed.</div>
+          <p>If they had restored it, the post would come back, and each member who hid it would get an <b>overturned</b> mark on their public record. That's what keeps judges careful.</p>
+          <div class="btn-row"><button class="btn btn-ink" id="t-next">Finish</button></div>`);
+        $("#t-next").onclick = () => { T.step = 4; tryRender(); };
+      }
+    }, 1100 * (i + 1)));
+  } else {
+    st.innerHTML = `<h2>That's Shura</h2>
+      <ul class="rules plain">
+        <li>A report opens a <b>public case</b> that cites one of the room's written rules. Nothing disappears on one click.</li>
+        <li><b>Nobody judges</b> their own content or a report they made.</li>
+        <li><b>Matching votes decide</b>, and every vote and note is on the record.</li>
+        <li>The author can <b>appeal once</b>, to members who didn't judge the first time.</li>
+        <li><b>Hidden is not deleted</b>, and judges carry their record.</li>
+      </ul>
+      <div class="btn-row"><a class="btn btn-ink" href="#/wall">Do it for real on the Wall</a><a class="btn" href="#/start">Set up a wallet (3 minutes)</a><a class="btn" href="#/build">Plug it into your app</a></div>
+      <p class="muted small">Want to go again? <a href="#/try" id="t-restart">Restart practice</a></p>`;
+    $("#t-restart").onclick = (e) => { e.preventDefault(); T = { step: 0 }; tryRender(); };
+  }
+}
+
+function wireTry() { tryRender(); }
+
+function pageStart() {
+  return `<div class="crumbs"><a href="#/">Shura</a> / Get set up</div>
+  <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Get set up in 3 minutes</h1>
+  <p class="lede">Shura runs on Gno.land's testnet, where coins are free and have no value. You need a wallet called Adena and a few free test coins. <a href="#/try">Or try it first without a wallet.</a></p>
+  <ol class="steps big">
+    <li class="now"><b>Install Adena</b><p>Go to <a href="https://www.adena.app/" target="_blank" rel="noopener">adena.app</a> and add it to Chrome, Brave or Firefox. On a phone, install the Adena app and open this page in its browser.</p></li>
+    <li class="now"><b>Create a wallet</b><p>Choose <i>Create new wallet</i>. Write the seed words on paper and never share them with anyone, including us.</p></li>
+    <li class="now"><b>Get free test coins</b><p>Copy your address from Adena (it starts with <code>g1</code>), open <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a>, pick the <b>Onyx</b> testnet and paste it. Each action on Shura costs about 0.2 test GNOT.</p></li>
+    <li class="now"><b>Connect</b><p>Come back here, <b>refresh the page</b>, and click <b>Connect Adena</b> at the top. If Adena is on another network, Shura asks it to switch to Onyx when you first sign.</p></li>
+    <li class="now"><b>Take part</b><p><a href="#/room/tavern">Join the tavern room</a>, then open a case and vote. Or <a href="#/wall">post on the Wall</a> and report something.</p></li>
+  </ol>
+  <div class="faq" style="max-width:44rem">
+    <h2>Stuck?</h2>
+    <details><summary>I clicked Connect and nothing happened</summary><p>Refresh this page after installing Adena, and make sure Adena is unlocked. A wallet installed after the page opened stays invisible until you refresh.</p></details>
+    <details><summary>Adena says "insufficient funds"</summary><p>Get test coins from the faucet (step 3), on the Onyx network.</p></details>
+    <details><summary>My vote went through but I don't see it</summary><p>The page re-reads the chain a few seconds after each transaction. Every success message has a <i>View transaction</i> link to GnoScan.</p></details>
+  </div>`;
+}

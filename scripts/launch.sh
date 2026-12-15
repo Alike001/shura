@@ -3,7 +3,7 @@
 #   scripts/launch.sh onyx shura          (asks for your passphrase once)
 set -euo pipefail
 NET=${1:?onyx or main}; KEY=${2:?key name}
-export GNOKEY=${GNOKEY:-$HOME/go/bin/gnokey} VERSION=${VERSION:-v1} PWSTDIN=1
+export GNOKEY=${GNOKEY:-$HOME/go/bin/gnokey} VERSION=${VERSION:-v2} PWSTDIN=1
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 case "$NET" in
   onyx) CHAIN=onyx-1; RPC=https://rpc.onyx.testnets.gno.land:443 ;;
@@ -58,7 +58,7 @@ call Graduate tavern open 2 || true
 
 if [ "$NET" = onyx ] || [ "$NET" = local ]; then
   for to in g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79 g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6; do
-    pw | $GNOKEY maketx send -to "$to" -send 12000000ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
+    pw | $GNOKEY maketx send -to "$to" -send 4000000ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
       -broadcast -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" | grep -E "OK!|Data:"
   done
 fi
