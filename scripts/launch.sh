@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# One-shot launch of Shura v1: deploy, open the tavern room, fund demo accounts.
+#   scripts/launch.sh onyx shura          (asks for your passphrase once)
+set -euo pipefail
+NET=${1:?onyx or main}; KEY=${2:?key name}
+export GNOKEY=${GNOKEY:-$HOME/go/bin/gnokey} VERSION=${VERSION:-v1} PWSTDIN=1
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+case "$NET" in
+  onyx) CHAIN=onyx-1; RPC=https://rpc.onyx.testnets.gno.land:443 ;;
+  main) CHAIN=gnoland-1; RPC=https://rpc.gno.land:443 ;;
+  local) CHAIN=dev; RPC=127.0.0.1:26657 ;;
+esac
+KH=${KEYHOME:+-home $KEYHOME}
+ADDR=$($GNOKEY list $KH | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
+CORE=gno.land/r/$ADDR/shura/$VERSION
+read -rsp "Passphrase for $KEY: " PASS; echo
+pw() { printf '%s\n' "$PASS"; }
+
+live() { $GNOKEY query vm/qpkgmeta_json -data "$1" -remote "$RPC" 2>/dev/null | grep -q '"status":"live"'; }
+wait_live() {
+  echo "waiting for $1 to be approved (GPAS)…"
+  for _ in $(seq 1 120); do live "$1" && { echo "  live"; return 0; }; sleep 10; done
+  echo "  still not live after 20 min; rerun later with: scripts/deploy.sh $NET $KEY wall" >&2; return 1
+}
+call() { local fn=$1; shift; local a=(); for x in "$@"; do a+=(-args "$x"); done
+  pw | $GNOKEY maketx call -pkgpath "$CORE" -func "$fn" "${a[@]}" -gas-fee 2000000ugnot -gas-wanted 30000000 \
+    -broadcast -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" | grep -E "OK!|Data:" ; }
+
+live "$CORE" || pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" core | grep -E "deploying|OK!|Data:|PKGPATH"
+wait_live "$CORE"
+live "$CORE/wall" || pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" wall | grep -E "OK!|Data:|PKGPATH"
+wait_live "$CORE/wall"
+
+call NewRoom tavern "The public room behind the Wall. Anyone can join and vote." || true
+call SetRules tavern "No scams, phishing or fake giveaways
+Be kind: no insults or harassment
+No buying or selling accounts
+No spam or repeated ads" || true
+call Graduate tavern open 2 || true
+
+if [ "$NET" = onyx ] || [ "$NET" = local ]; then
+  for to in g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79 g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6; do
+    pw | $GNOKEY maketx send -to "$to" -send 12000000ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
+      -broadcast -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" | grep -E "OK!|Data:"
+  done
+fi
+echo "Launched: $CORE"

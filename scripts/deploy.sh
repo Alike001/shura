@@ -4,6 +4,7 @@
 #   scripts/deploy.sh onyx  <key-name>     # testnet
 #   scripts/deploy.sh main  <key-name>     # mainnet (needs real GNOT)
 #   scripts/deploy.sh local <key-name>     # a local gnodev/gnoland node
+#   VERSION=v1 deploys under .../shura/v1.
 #   add "core" or "wall" as a third argument to deploy one part only
 #   (the Wall imports Shura, so it may need Shura to be active first).
 #
@@ -30,7 +31,7 @@ esac
 
 ADDR=$($GNOKEY list $KH | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
 [ -n "$ADDR" ] || { echo "no key named $KEY (create one with: gnokey add $KEY)" >&2; exit 1; }
-CORE=gno.land/r/$ADDR/shura
+CORE=gno.land/r/$ADDR/shura${VERSION:+/$VERSION}
 WALL=$CORE/wall
 echo "deploying as $ADDR to $NET"
 
@@ -41,7 +42,7 @@ mkdir -p "$BUILD/shura" "$BUILD/wall"
 cp "$ROOT"/gno/shura/*.gno "$ROOT"/gno/shura/gnomod.toml "$BUILD/shura/"
 cp "$ROOT"/gno/shura/wall/*.gno "$ROOT"/gno/shura/wall/gnomod.toml "$BUILD/wall/"
 rm -f "$BUILD"/*/*_test.gno
-sed -i "s#gno.land/r/dev/shura#gno.land/r/$ADDR/shura#g" "$BUILD"/*/*.gno "$BUILD"/*/gnomod.toml
+sed -i "s#gno.land/r/dev/shura#$CORE#g" "$BUILD"/*/*.gno "$BUILD"/*/gnomod.toml
 
 tx() { $GNOKEY maketx "$@" -gas-fee 10000000ugnot -broadcast -chainid "$CHAIN" -remote "$RPC" $KH $PW "$KEY"; }
 
@@ -55,8 +56,8 @@ fi
 cat <<EOF
 
 Deployed (packages may be inert until approved):
-  $WEB/r/$ADDR/shura
-  $WEB/r/$ADDR/shura/wall
+  $WEB/${CORE#gno.land}
+  $WEB/${WALL#gno.land}
 
 When both are active, open the demo room:
   $GNOKEY maketx call -pkgpath $CORE -func NewRoom -args tavern -args "The public demo room: anyone can join" \\
