@@ -20,7 +20,7 @@ for try in 1 2 3; do
   IFS= read -rsp "Password for key '$KEY' (NOT the seed words; typing is hidden): " PASS; echo
   OUT=$(pw | $GNOKEY maketx send -to "$ADDR" -send 1ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
       -broadcast -simulate only -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" 2>&1 || true)
-  if ! grep -qi "password" <<<"$OUT"; then
+  if ! grep -qi "invalid account password\|decryption failed\|wrong password" <<<"$OUT"; then
     echo "Password OK. Don't type anything else: the rest runs by itself."; break
   fi
   echo "That password did not unlock '$KEY' ($try/3)."
