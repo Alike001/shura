@@ -83,42 +83,79 @@ function ago(h) {
 
 // ---------- wallet ----------
 
-function adena() { return window.adena; }
+function wal() { return window.adena && typeof window.adena.AddEstablish === "function" ? window.adena : null; }
+
+// Some browsers inject the wallet a moment after the page loads.
+async function waitAdena(ms = 1500) {
+  for (let t = 0; t < ms && !wal(); t += 100) await new Promise((r) => setTimeout(r, 100));
+  return wal();
+}
+
+function walletHelp(title, body) {
+  let d = $("#wallet-dlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "wallet-dlg"; document.body.appendChild(d); }
+  d.innerHTML = `<h3 style="margin-top:0">${title}</h3>${body}
+    <div class="cta" style="margin-top:1.2rem"><button class="btn btn-ink" onclick="location.reload()">Refresh this page</button>
+    <button class="btn" onclick="this.closest('dialog').close()">Close</button></div>`;
+  d.showModal();
+}
 
 async function connect() {
-  if (!adena()) {
-    toast("Adena is not installed. On a phone, open this page in the Adena app's browser.");
-    window.open("https://www.adena.app/", "_blank", "noopener");
+  const btn = $("#connect");
+  if (!(await waitAdena())) {
+    walletHelp("Adena isn't on this page yet", `<ol>
+      <li>Install Adena from <a href="https://www.adena.app/" target="_blank" rel="noopener">adena.app</a> (Chrome, Brave or Firefox).</li>
+      <li>Open Adena once and unlock it.</li>
+      <li><b>Refresh this page.</b> A wallet installed after the page opened stays invisible until you refresh.</li>
+    </ol><p class="muted">On a phone, open this page inside the Adena app's browser.</p>`);
     return null;
   }
-  const est = await adena().AddEstablish("Shura");
-  if (est.status !== "success" && est.type !== "ALREADY_CONNECTED") { toast(est.message || "Connection refused"); return null; }
-  const acc = await adena().GetAccount();
-  if (acc.status !== "success") { toast(acc.message || "Could not read the account"); return null; }
-  me = acc.data.address;
-  paintWho();
-  return me;
+  try {
+    btn.textContent = "Check Adena…"; btn.disabled = true;
+    toast("Adena opens a window: approve Shura there.");
+    const est = await wal().AddEstablish("Shura");
+    if (est.status !== "success" && est.type !== "ALREADY_CONNECTED") {
+      toast(est.type === "CONNECTION_REJECTED" ? "You declined the connection." : (est.message || "Connection refused"));
+      return null;
+    }
+    const acc = await wal().GetAccount();
+    if (acc.status !== "success") {
+      walletHelp("Unlock Adena", `<p>Adena answered: <i>${esc(acc.message || acc.type || "no account")}</i>.</p><p>Open Adena, unlock it with your password, then click Connect again.</p>`);
+      return null;
+    }
+    me = acc.data.address;
+    const n = await wal().GetNetwork().catch(() => null);
+    if (n && n.status === "success" && n.data.chainId !== net().chainId) toast(`Adena is on ${n.data.chainId}. Shura will ask to switch to ${net().label} when you sign.`);
+    else toast("Connected as " + short(me));
+    return me;
+  } catch (e) {
+    walletHelp("Adena didn't answer", `<p class="muted">${esc(e && e.message || String(e))}</p><p>Open Adena, unlock it, refresh this page and try again.</p>`);
+    return null;
+  } finally {
+    btn.disabled = false; paintWho();
+  }
 }
 
 async function ensureNetwork() {
   const n = net();
-  const cur = await adena().GetNetwork();
+  const cur = await wal().GetNetwork();
   if (cur.status === "success" && cur.data.chainId === n.chainId) return true;
-  let sw = await adena().SwitchNetwork(n.chainId);
+  let sw = await wal().SwitchNetwork(n.chainId);
   if (sw.type === "UNADDED_NETWORK") {
-    await adena().AddNetwork({ chainId: n.chainId, chainName: n.chainName, rpcUrl: n.rpc });
-    sw = await adena().SwitchNetwork(n.chainId);
+    await wal().AddNetwork({ chainId: n.chainId, chainName: n.chainName, rpcUrl: n.rpc });
+    sw = await wal().SwitchNetwork(n.chainId);
   }
   return sw.status === "success" || sw.type === "REDUNDANT_CHANGE_REQUEST";
 }
 
 // call signs one MsgCall. Without Adena it offers gnoweb's own form instead.
 async function call(pkg, func, args, okMsg) {
-  if (!adena()) { fallback(pkg, func, args); return false; }
+  if (!(await waitAdena(600))) { fallback(pkg, func, args); return false; }
   if (!me && !(await connect())) return false;
+  try {
   if (!(await ensureNetwork())) { toast("Switch Adena to " + net().label); return false; }
   toast("Check Adena to sign…");
-  const res = await adena().DoContract({
+  const res = await wal().DoContract({
     messages: [{ type: "/vm.m_call", value: { caller: me, send: "", pkg_path: pkg, func, args: args.map(String) } }],
     gasFee: 1000000, gasWanted: 30000000,
   });
@@ -128,6 +165,7 @@ async function call(pkg, func, args, okMsg) {
   }
   toast(okMsg || "Done");
   return true;
+  } catch (e) { toast(cleanErr(e && e.message || e)); return false; }
 }
 
 function cleanErr(m) {
@@ -684,8 +722,8 @@ function init() {
   window.addEventListener("hashchange", route);
   // Reconnect silently if this site was approved before.
   setTimeout(async () => {
-    if (!adena()) return;
-    try { const acc = await adena().GetAccount(); if (acc.status === "success") { me = acc.data.address; paintWho(); } } catch (e) { /* not connected */ }
+    if (!(await waitAdena())) return;
+    try { const acc = await wal().GetAccount(); if (acc.status === "success") { me = acc.data.address; paintWho(); } } catch (e) { /* not connected */ }
   }, 400);
   route();
 }

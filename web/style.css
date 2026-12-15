@@ -248,3 +248,7 @@ dialog::backdrop { background: rgba(29,27,22,.45); }
 .chapters .mini { margin-top: 2rem; }
 .two > *, .hero > *, .who3 > *, .cites > * { min-width: 0; }
 pre.code { overflow-x: auto; max-width: 100%; }
+
+#wallet-dlg { max-width: 30rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 1.4rem 1.6rem; }
+#wallet-dlg::backdrop { background: rgba(29,27,22,.45); }
+#wallet-dlg ol { padding-left: 1.2rem; } #wallet-dlg li { margin: .4rem 0; }
