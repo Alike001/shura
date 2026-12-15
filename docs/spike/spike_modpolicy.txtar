@@ -1,0 +1,56 @@
+# Spike: moderation policy from another realm injected into boards2 (copy),
+# holding a flag across SEPARATE transactions and executing it on approval.
+
+adduser mod1
+adduser mod2
+
+loadpkg gno.land/r/spike/boardscopy
+loadpkg gno.land/r/spike/modpolicy2
+
+gnoland start
+
+# tx 1: test1 (realm owner) creates a board + thread and installs the community policy
+gnokey maketx run -gas-fee 1000000ugnot -gas-wanted 90_000_000 -chainid=tendermint_test test1 $WORK/setup.gno
+stdout OK!
+
+gnokey query vm/qrender --data 'gno.land/r/spike/boardscopy:spike-board'
+stdout 'Spam'
+
+gnokey maketx call -pkgpath gno.land/r/spike/modpolicy2 -func AddModerator -args community -args $mod1_user_addr -gas-fee 1000000ugnot -gas-wanted 20_000_000 -chainid=tendermint_test test1
+stdout OK!
+gnokey maketx call -pkgpath gno.land/r/spike/modpolicy2 -func AddModerator -args community -args $mod2_user_addr -gas-fee 1000000ugnot -gas-wanted 20_000_000 -chainid=tendermint_test test1
+stdout OK!
+
+# tx 2: mod1 flags through boards -> policy HOLDS the action (callback stored in modpolicy2 state)
+gnokey maketx call -pkgpath gno.land/r/spike/boardscopy -func FlagThread -args 2 -args 1 -args spam -gas-fee 1000000ugnot -gas-wanted 50_000_000 -chainid=tendermint_test mod1
+stdout OK!
+
+# still visible after one flag
+gnokey query vm/qrender --data 'gno.land/r/spike/boardscopy:spike-board'
+stdout 'Spam'
+
+# tx 3: mod2 approves DIRECTLY in our realm, in a later tx -> stored callback executes
+gnokey maketx call -pkgpath gno.land/r/spike/modpolicy2 -func Approve -args community -args 1 -gas-fee 1000000ugnot -gas-wanted 50_000_000 -chainid=tendermint_test mod2
+stdout OK!
+
+# hidden now
+gnokey query vm/qrender --data 'gno.land/r/spike/boardscopy:spike-board'
+! stdout 'Spam'
+stdout 'have any threads'
+
+-- setup.gno --
+package main
+
+import (
+	boards2 "gno.land/r/spike/boardscopy"
+	"gno.land/r/spike/modpolicy2"
+)
+
+func main(cur realm) {
+	owner := address("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
+	bid := boards2.CreateBoard(cross(cur), "spike-board", true, false)
+	boards2.CreateThread(cross(cur), bid, "Spam", "buy now")
+	p := modpolicy2.NewPolicy(cross(cur), "community", owner, "deferred", 2)
+	boards2.SetPermissions(cross(cur), bid, p)
+	println("board", bid, "installed")
+}
