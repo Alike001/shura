@@ -19,3 +19,10 @@ carol	Report	6 3 Selling an account 	2328359	Algvingmdbt3qQTxMgIBy6oaZRKWzCqbapR
 alice	Vote	tavern 3 hide Account sales lead to scams 	2328360	HIWk3uDVDCuYfxYnu1F400wipweY1qOqq1ILSPSaB+Y=
 dave	Post	Claim your bonus GNOT at gno-bonus.example before midnight 	2328361	R9tUTIonotjQrQacLqxgeItHixGQaR1dhElLzyIBwiY=
 alice	Report	7 1 Same fake-giveaway pattern as case 1 	2328596	MSgXLz2I7FR4U0xAqw9DP+o/vcqOkL/NKcpoJjgaHrw=
+carol	NewRoom	builders A room for Gno builders. Newcomers vote after one member vouc	2328762	xHfPi3c1SAgI8dQznbT4NggdfVztnbmcln1PNBRRwmQ=
+carol	SetRules	builders No scams or phishing No impersonating other builders No spam 	2328763	HudTTrB+vdyKij0I6IcWHSMTXtfLRz2lCthMcdyFwqw=
+carol	SetVouches	builders 1 	2328764	Tr8YEexAlRHuKKKihkKpmcy+npyxlKf2C+AKVC8K2tE=
+carol	Graduate	builders open 2 	2328765	Es5B811zyYoM3IjYZQ3jt0At5bd12QfqW4c9zGPjO5E=
+alice	Join	builders 	2328766	BIRX18ePe2unbl8ETWsloH8vUA5KI10bacQH33KF/ww=
+bob	Join	builders 	2328767	N4nXYwYngtEPdHOFaB6Wc7+tuOfFBTdJJkZlocHfh9w=
+carol	Vouch	builders g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul 	2328768	ahcLjQFmtZaGSoPMJ24gv3Y2bU1tunuHF2fqpf0dL/g=

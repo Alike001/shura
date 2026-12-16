@@ -44,7 +44,7 @@ On most apps, one person can make your post disappear and you can't appeal. With
 | It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
 | Every demo transaction is real and on-chain | [`docs/EVIDENCE-MAINNET.md`](docs/EVIDENCE-MAINNET.md) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md) (testnet): each call, its block and a GnoScan link |
 | Precedent works | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
-| Vouching works | [The builders room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
+| Vouching works | [The builders room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
 | The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
 
 **Who made the first cases.** The first posts and cases on the Wall, on mainnet and testnet, were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
@@ -189,6 +189,17 @@ cd ~/gno && make install                         # installs gnokey (and gno)
 cd contribs/gnodev && make install               # installs gnodev
 export GNOROOT=~/gno PATH=$PATH:$(go env GOPATH)/bin
 ```
+
+**Settings the script reads** (only `GNOROOT` is required):
+
+| Variable | Required | Default | What it is |
+|---|---|---|---|
+| `GNOROOT` | yes | none | Path to your gno checkout (e.g. `~/gno`). The script copies Shura into its `examples/` so gnodev can load Shura's imports (avl, boards2…). |
+| `GNOKEY` | no | `gnokey` | The gnokey binary, if it isn't on your `PATH` (e.g. `~/go/bin/gnokey`). |
+| `GNODEV` | no | `gnodev` | The gnodev binary, if it isn't on your `PATH`. |
+| `KEYS` | no | `./.local-keys` | Where the five throwaway test keys are stored (git-ignored). |
+
+Ports used: `26657` (node RPC), `8888` (gno.land pages), `8080` (web app). Stop anything else on them first.
 
 **2. Start Shura locally.**
 
