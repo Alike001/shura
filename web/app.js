@@ -536,6 +536,7 @@ async function pageCase(id) {
       <h1 style="font-size:clamp(2rem,5vw,3rem)">Case #${c.id}</h1>
       ${stamp(c.status, "big press")}
       ${notice}
+      ${shareRow(c)}
       <article class="file" data-tab="What was reported" style="margin-top:2.2rem">
         <div class="quote ${gone ? "gone" : ""}">${esc(c.excerpt || `${c.app} · item ${c.item}`)}</div>
         ${c.ruleText ? `<p><b>Breaks rule ${c.rule}:</b> ${esc(c.ruleText)}</p>` : ""}
@@ -560,7 +561,19 @@ async function pageCase(id) {
   </div>`;
 }
 
+function caseURL(id) { return `${location.origin}${location.pathname}?net=${netKey}#/case/${id}`; }
+function shareRow(c) {
+  const verb = { Open: "is deciding", Appealed: "is hearing an appeal on", Hidden: "hid", Kept: "kept", Restored: "restored", Upheld: "upheld hiding" }[c.status] || "decided";
+  const text = `The ${c.room} room on Gno.land ${verb} case #${c.id}. No one decides alone: every vote is public.`;
+  const x = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(caseURL(c.id))}`;
+  return `<div class="share-row"><span class="muted small">Share this case:</span>
+    <a class="btn btn-sm" href="${x}" target="_blank" rel="noopener">Post on X</a>
+    <button class="btn btn-sm" id="copy-case">Copy link</button></div>`;
+}
+
 function wireCase(id, roomName) {
+  const cp = $("#copy-case");
+  if (cp) cp.onclick = () => navigator.clipboard.writeText(caseURL(id)).then(() => toast("Link copied. Anyone can open it, no wallet needed."), () => toast(caseURL(id)));
   let choice = null;
   document.querySelectorAll("[data-choice]").forEach((b) => b.addEventListener("click", () => {
     choice = b.dataset.choice;
