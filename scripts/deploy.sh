@@ -31,6 +31,7 @@ esac
 
 ADDR=$($GNOKEY list $KH | grep -E "^[0-9]+\. $KEY " | grep -o 'g1[0-9a-z]\{38\}' | head -1)
 [ -n "$ADDR" ] || { echo "no key named $KEY (create one with: gnokey add $KEY)" >&2; exit 1; }
+VERSION=${VERSION-v2}   # set VERSION= (empty) for no version suffix
 CORE=gno.land/r/$ADDR/shura${VERSION:+/$VERSION}
 WALL=$CORE/wall
 echo "deploying as $ADDR to $NET"
