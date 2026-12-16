@@ -9,11 +9,11 @@ On most apps, one person can make your post disappear and you can't appeal. With
 | **Web app** (any phone or laptop, signs with Adena) | **https://shura-xi.vercel.app/** |
 | **Try it with no wallet** (a guided practice case) | https://shura-xi.vercel.app/#/try |
 | **Documentation** (12 pages: problem, how it works, guides, architecture, reference, evidence) | https://shura-xi.vercel.app/#/docs · source: [`web/docs/*.mdx`](web/docs) |
-| Live on Onyx testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
-| Demo app that uses it (the Wall) | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
-| Every demo transaction, with GnoScan links | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) |
+| **Live on Gno.land mainnet** | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
+| Live on Onyx testnet (same version) | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
+| Demo app that uses it (the Wall) | [mainnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) · [testnet](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
+| Every demo transaction, with GnoScan links | [mainnet](docs/EVIDENCE-MAINNET.md) · [testnet](docs/EVIDENCE.md) |
 | **Demo video** (3 min) | https://youtu.be/WS7jH8enPMU |
-| Mainnet | added with the final GNOT batch |
 
 ## Try it in 60 seconds
 
@@ -33,21 +33,21 @@ On most apps, one person can make your post disappear and you can't appeal. With
 
 | Claim | Where to check |
 |---|---|
-| It is deployed and passed GPAS on testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.onyx.testnets.gno.land:443` returns `"status":"live"` |
-| A real app uses it | [The Wall](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
-| A case under review, waiting for votes | [Case #3](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/3) |
-| A post hidden by 2 votes, then appealed by its author | [Case #1](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/1): the appeal waits for 2 members who did not vote the first time |
-| A report the room rejected | [Case #2](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/2) |
-| Rooms publish rules and a live transparency report | [The tavern room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/tavern) |
-| Apps can read everything as JSON | [`api/overview`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview), [`api/room/tavern`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/room/tavern), [`api/case/1`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/case/1) |
+| It is deployed and passed GPAS on **mainnet** and testnet | [mainnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · [testnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.gno.land:443` returns `"status":"live"` |
+| A real app uses it | [The Wall](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
+| A case under review, waiting for votes | [Case #3](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/3) |
+| A post hidden by 2 votes, then appealed by its author | [Case #1](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/1): the appeal waits for 2 members who did not vote the first time |
+| A report the room rejected | [Case #2](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/2) |
+| Rooms publish rules and a live transparency report | [The tavern room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/tavern) |
+| Apps can read everything as JSON | [`api/overview`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview), [`api/room/tavern`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/room/tavern), [`api/case/1`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/case/1) |
 | It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
 | It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
-| Every demo transaction is real and on-chain | [`docs/EVIDENCE.md`](docs/EVIDENCE.md): each call, its block and a GnoScan link |
-| Precedent works | [Case #4](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
+| Every demo transaction is real and on-chain | [`docs/EVIDENCE-MAINNET.md`](docs/EVIDENCE-MAINNET.md) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md) (testnet): each call, its block and a GnoScan link |
+| Precedent works | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
 | Vouching works | [The builders room](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
 | The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
 
-**Who made the first cases.** The posts and cases on the testnet Wall were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
+**Who made the first cases.** The first posts and cases on the Wall, on mainnet and testnet, were made by our team's four demo accounts, to show every state a case can be in. They are not users and we will not count them as users:
 `g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul` (alice), `g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79` (bob), `g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs` (carol), `g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6` (dave). The script is [`scripts/seed-demo.sh`](scripts/seed-demo.sh).
 
 ![Landing page](docs/screens/web-home.png)

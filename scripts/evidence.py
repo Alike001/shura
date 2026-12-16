@@ -2,6 +2,7 @@
 """Turn a seed log (TSV) into docs/EVIDENCE.md with a GnoScan link per transaction."""
 import base64, sys
 log, chain, core = sys.argv[1], sys.argv[2], sys.argv[3]
+dest = sys.argv[4] if len(sys.argv) > 4 else "docs/EVIDENCE.md"
 rows = [l.rstrip("\n").split("\t") for l in open(log) if l.strip()]
 def hexhash(h):
     try: return base64.b64decode(h).hex()
@@ -14,5 +15,5 @@ for i, (acct, fn, args, height, h) in enumerate(rows, 1):
     x = hexhash(h)
     args = args.replace("|", "\\|")
     out.append(f"| {i} | {acct} | `{fn}` | {args} | {height} | [`{x[:12]}…`](https://gnoscan.io/transactions/details?txhash={x}&chainId={chain}) |")
-open("docs/EVIDENCE.md", "w").write("\n".join(out) + "\n")
+open(dest, "w").write("\n".join(out) + "\n")
 print(len(rows), "transactions")

@@ -22,7 +22,7 @@ const NETS = {
   },
 };
 const params = new URLSearchParams(location.search);
-let netKey = params.get("net") || localStorage.getItem("shura.net") || "testnet";
+let netKey = params.get("net") || localStorage.getItem("shura.net") || "mainnet";
 if (!NETS[netKey]) netKey = "testnet";
 if (netKey === "local" && params.get("core")) NETS.local.core = params.get("core");
 const net = () => NETS[netKey];
@@ -351,11 +351,10 @@ async function pageHome() {
     <div class="status">
       <h2>Where it stands, honestly</h2>
       <ul>
-        <li class="ok">Live on Gno.land testnet: the Shura contract and the Wall demo app. <a href="#/try">Try a practice case</a> with no wallet.</li>
+        <li class="ok">Live on Gno.land <b>mainnet</b> and testnet, same version: the Shura contract and the Wall demo app. <a href="#/try">Try a practice case</a> with no wallet.</li>
         <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
         <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
-        <li class="wip">Mainnet: deploying with the hackathon's mainnet batch (Dec 16). Testnet and mainnet run the same version.</li>
-        <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
+                <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
         <li class="ok">Open rooms can require vouches from members before a newcomer votes, so one person can't vote with many accounts. Every case shows precedent: how the room ruled before under the same rule.</li>
       </ul>
     </div>
@@ -963,18 +962,19 @@ function wireTry() { tryRender(); }
 function pageStart() {
   return `<div class="crumbs"><a href="#/">Shura</a> / Get set up</div>
   <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">Get set up in 3 minutes</h1>
-  <p class="lede">Shura runs on Gno.land's testnet, where coins are free and have no value. You need a wallet called Adena and a few free test coins. <a href="#/try">Or try it first without a wallet.</a></p>
+  <p class="lede">The same Shura runs on two networks. <b>Mainnet</b> is the real one: actions cost a little GNOT (most under 1 GNOT, mostly a storage deposit). The <b>testnet</b> works the same with free coins. <a href="#/try">Or try it first without a wallet.</a></p>
+  <p>You're on <b>${esc(net().label)}</b>. ${netKey === "testnet" ? `<a href="?net=mainnet#/start">Switch to mainnet</a>` : `<a class="btn btn-sm" href="?net=testnet#/start">Try it free on the testnet</a>`}</p>
   <ol class="steps big">
     <li class="now"><b>Install Adena</b><p>Go to <a href="https://www.adena.app/" target="_blank" rel="noopener">adena.app</a> and add it to Chrome, Brave or Firefox. On a phone, install the Adena app and open this page in its browser.</p></li>
     <li class="now"><b>Create a wallet</b><p>Choose <i>Create new wallet</i>. Write the seed words on paper and never share them with anyone, including us.</p></li>
-    <li class="now"><b>Get free test coins</b><p>Copy your address from Adena (it starts with <code>g1</code>), open <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a>, pick the <b>Onyx</b> testnet and paste it. Each action on Shura costs about 0.2 test GNOT.</p></li>
-    <li class="now"><b>Connect</b><p>Come back here, <b>refresh the page</b>, and click <b>Connect Adena</b> at the top. If Adena is on another network, Shura asks it to switch to Onyx when you first sign.</p></li>
+    <li class="now"><b>Get coins</b><p>Copy your address from Adena (it starts with <code>g1</code>). <b>Testnet:</b> open <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a>, pick <b>Onyx</b> and paste it; the coins are free. <b>Mainnet:</b> withdraw a few GNOT to that address from an exchange that lists GNOT.</p></li>
+    <li class="now"><b>Connect</b><p>Come back here, <b>refresh the page</b>, and click <b>Connect Adena</b> at the top. If Adena is on another network, Shura asks it to switch when you first sign.</p></li>
     <li class="now"><b>Take part</b><p><a href="#/room/tavern">Join the tavern room</a>, then open a case and vote. Or <a href="#/wall">post on the Wall</a> and report something.</p></li>
   </ol>
   <div class="faq" style="max-width:44rem">
     <h2>Stuck?</h2>
     <details><summary>I clicked Connect and nothing happened</summary><p>Refresh this page after installing Adena, and make sure Adena is unlocked. A wallet installed after the page opened stays invisible until you refresh.</p></details>
-    <details><summary>Adena says "insufficient funds"</summary><p>Get test coins from the faucet (step 3), on the Onyx network.</p></details>
+    <details><summary>Adena says "insufficient funds"</summary><p>On the testnet, get free coins from the faucet (step 3). On mainnet, add a few GNOT to your address.</p></details>
     <details><summary>My vote went through but I don't see it</summary><p>The page re-reads the chain a few seconds after each transaction. Every success message has a <i>View transaction</i> link to GnoScan.</p></details>
   </div>`;
 }

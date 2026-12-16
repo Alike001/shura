@@ -7,7 +7,8 @@
 **Deployment (put at the top of Details):**
 - Testnet (Onyx): `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`, https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2
 - Demo app: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall
-- Mainnet: added after the final GNOT batch
+- Mainnet deployment link: https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2
+- Mainnet realm or package path: gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2
 - **Web app: https://shura-xi.vercel.app/** (try a practice case with no wallet: https://shura-xi.vercel.app/#/try)
 - On-chain evidence, every demo transaction with a GnoScan link: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md
 - Code: https://github.com/Alike001/shura
