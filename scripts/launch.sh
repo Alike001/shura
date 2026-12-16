@@ -38,7 +38,7 @@ wait_live() {
   echo "  still not live after 20 min; rerun later with: scripts/deploy.sh $NET $KEY wall" >&2; return 1
 }
 call() { local fn=$1; shift; local a=(); for x in "$@"; do a+=(-args "$x"); done
-  pw | $GNOKEY maketx call -pkgpath "$CORE" -func "$fn" "${a[@]}" -gas-fee 2000000ugnot -gas-wanted 30000000 \
+  pw | $GNOKEY maketx call -pkgpath "$CORE" -func "$fn" "${a[@]}" -gas-fee 200000ugnot -gas-wanted 30000000 \
     -broadcast -chainid "$CHAIN" -remote "$RPC" -insecure-password-stdin $KH "$KEY" | grep -E "OK!|Data:" ; }
 
 deploy() { local out; out=$(pw | "$ROOT/scripts/deploy.sh" "$NET" "$KEY" "$1" 2>&1 || true)

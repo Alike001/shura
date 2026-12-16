@@ -44,7 +44,7 @@ cp "$ROOT"/gno/shura/wall/*.gno "$ROOT"/gno/shura/wall/gnomod.toml "$BUILD/wall/
 rm -f "$BUILD"/*/*_test.gno
 sed -i "s#gno.land/r/dev/shura#$CORE#g" "$BUILD"/*/*.gno "$BUILD"/*/gnomod.toml
 
-tx() { $GNOKEY maketx "$@" -gas-fee 10000000ugnot -broadcast -chainid "$CHAIN" -remote "$RPC" $KH $PW "$KEY"; }
+tx() { $GNOKEY maketx "$@" -gas-fee ${DEPLOY_FEE:-1000000ugnot} -broadcast -chainid "$CHAIN" -remote "$RPC" $KH $PW "$KEY"; }
 
 if [ "$PART" != wall ]; then
   tx addpkg -pkgdir "$BUILD/shura" -pkgpath "$CORE" -gas-wanted 200000000 -max-deposit 30000000ugnot
