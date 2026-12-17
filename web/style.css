@@ -326,3 +326,4 @@ pre.code { overflow-x: auto; max-width: 100%; }
 .today .versus th { color: var(--paper); font-size: inherit; }
 .today .versus thead th { font-size: 1.1rem; }
 .today .versus td:nth-child(2) { opacity: .8; }
+main { overflow-x: clip; } /* the stamp animation starts oversized */

@@ -365,7 +365,7 @@ async function pageHome() {
         <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
         <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
                 <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
-        <li class="ok">Open rooms can require vouches from members before a newcomer votes, so one person can't vote with many accounts. Every case shows precedent: how the room ruled before under the same rule.</li>
+        <li class="ok">Open rooms can require vouches from members before a newcomer votes, which makes it harder for one person to vote with many accounts. Every case shows precedent: how the room ruled before under the same rule.</li>
       </ul>
     </div>
     <div class="faq">
@@ -668,7 +668,7 @@ async function pageRoom(name) {
   <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">${esc(r.name)}</h1>
   <p class="lede">${esc(r.about)}</p>
   <p><span class="tag">${esc(r.mode)}</span>${esc(modeLine)} Owner ${addr(r.owner)}.</p>
-  ${vouches ? `<p class="note-line">Newcomers vote after <b>${vouches} vouch${vouches > 1 ? "es" : ""}</b> from members, so one person can't vote with many addresses. Joining and reporting are open to everyone.</p>` : ""}
+  ${vouches ? `<p class="note-line">Newcomers vote after <b>${vouches} vouch${vouches > 1 ? "es" : ""}</b> from members, which makes it harder for one person to vote with many addresses. Joining and reporting are open to everyone.</p>` : ""}
   ${r.mode === "Open" ? (isMember ? `<p class="muted">${mine.pending ? `You joined. You can vote once ${vouches - mine.vouchers.length} more member(s) vouch for you: share your address with people in the room.` : "You are a member of this room."}</p>` : `<button class="btn btn-ink" id="join">Join ${esc(r.name)}</button>`) : ""}
   <div class="numbers" style="margin-top:2rem">
     <div><b>${s.cases}</b><span>cases · ${s.open} waiting</span></div>

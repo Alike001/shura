@@ -89,7 +89,7 @@ Rules enforced in code, each covered by a test:
 | Rooms move forward only: Solo, then Council, then Open. | An owner cannot take power back (#3020). |
 | Every report cites the room's written rules; rules freeze once a room is Open. | Principled decisions. |
 | Every case shows **precedent**: how the room ruled before under the same rule. | Consistency anyone can check. |
-| Open rooms can require **vouches** from members before a newcomer votes (set before opening, then frozen). | One person can't vote with many addresses. |
+| Open rooms can require **vouches** from members before a newcomer votes (set before opening, then frozen). | Makes it harder for one person to vote with many addresses. |
 | Every report, vote, note and decision is public, with its block height. | Accountability. |
 | Each member has a public report card, including hide votes later overturned on appeal. | The moderators are watched too. |
 
