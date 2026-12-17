@@ -455,7 +455,7 @@ async function pageWall() {
     <div>
       <h1 style="font-size:clamp(2.2rem,5vw,3.4rem)">The Wall</h1>
       <p class="lede">Say something to everyone. This wall has no admin: if a post is reported, the <a href="#/room/${ROOM}">${ROOM}</a> room decides together.</p>
-      <p class="muted" style="font-size:.9rem">The first posts and cases here come from our team's four demo accounts, so you can see every kind of decision. Everything after that is real people.</p>
+      <p class="muted" style="font-size:.9rem">The first posts and cases here come from our team's accounts, so you can see every kind of decision. We don't count them as users.</p>
       <form id="post-form" class="panel">
         <label for="post-text" style="margin-top:0">Your post</label>
         <textarea id="post-text" maxlength="280" placeholder="What's on your mind?" required></textarea>
