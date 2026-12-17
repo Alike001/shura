@@ -199,7 +199,7 @@ dialog::backdrop { background: rgba(29,27,22,.45); }
   .hero, .story-grid, .two, .two.split { grid-template-columns: 1fr; }
   .stage { display: none; }
   .chapters .ch { min-height: auto; opacity: 1; padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
-  .chapters .ch .mini { display: block; margin-top: 1rem; }
+  .chapters .ch .mini { display: block; margin-top: 2.3rem; }
   .numbers { grid-template-columns: 1fr 1fr; }
   .numbers div:nth-child(2) { border-right: 0; }
   .top { flex-wrap: wrap; gap: .5rem .6rem; padding-bottom: .4rem; }
@@ -315,3 +315,14 @@ pre.code { overflow-x: auto; max-width: 100%; }
 .prose :not(pre) > code { word-break: break-all; }
 
 .share-row { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+
+.versus { width: 100%; border-collapse: collapse; margin-top: 1.8rem; font-size: 1rem; }
+.versus th, .versus td { text-align: left; vertical-align: top; padding: .65rem .8rem .65rem 0; border-top: 1px solid rgba(244,239,228,.25); }
+.versus thead th { border-top: 0; font-family: var(--display); font-size: 1.1rem; }
+.versus tbody th { font-weight: 600; width: 30%; }
+.versus td:last-child { font-weight: 600; }
+.versus-note { opacity: .75; margin: .6rem 0 0; }
+@media (max-width: 640px) { .versus { font-size: .88rem; } .versus th, .versus td { padding-right: .5rem; } }
+.today .versus th { color: var(--paper); font-size: inherit; }
+.today .versus thead th { font-size: 1.1rem; }
+.today .versus td:nth-child(2) { opacity: .8; }

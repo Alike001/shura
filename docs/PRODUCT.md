@@ -16,7 +16,7 @@ On Gno.land today, **one person decides what disappears**, and nobody can appeal
 | UX judge @alexiscolin's area explicitly lists **content moderation** and boards v2. | gnolang/gno #5799 |
 | Competitors: **0 of 691** hackathon builds do content moderation (re-checked 2026-12-15 via GitHub: still 0; nearest are escrow "disputes" and prediction-market juries). | `competitors.md`, GitHub sweep |
 
-Every realm with user content (boards, profiles, galleries, comments) either has no moderation or reinvents a one-admin delete button.
+Any realm with user content (boards, profiles, galleries, comments) has to solve this again by itself.
 
 ## 2. What we build
 

@@ -259,11 +259,11 @@ function caseCard(c, tab) {
 // ---------- pages ----------
 
 async function pageHome() {
-  const [ov, wall] = await Promise.all([api("overview"), api("posts", wallPath()).catch(() => ({ posts: [] }))]);
+  const ov = await api("overview");
   const room = ov.rooms.find((r) => r.name === ROOM) || ov.rooms[0];
   const live = ov.waiting[0] || ov.recent[0];
   const st = room ? room.stats : { cases: 0, hidden: 0, kept: 0, appeals: 0, restored: 0, avgBlocksToDecide: 0 };
-  const sample = wall.posts.find((p) => p.status === "" && p.text) || { text: "First night at the tavern. Who is building on Gno this week?", author: "" };
+  const sample = { text: "The new update is terrible. Who approved this?", author: "" }; // a made-up example, labelled as one
   const mins = blockSecs ? Math.max(1, Math.round((st.avgBlocksToDecide * blockSecs) / 60)) : null;
 
   return `
@@ -272,13 +272,14 @@ async function pageHome() {
       <h1>No one decides alone.</h1>
       <p class="lede">On most apps, one person can make your post disappear, and you can't appeal. Shura is moderation any Gno app can plug in: a report opens a <b>public case</b>, a room of members <b>decides together</b>, and you can <b>appeal</b> to people who didn't judge the first time.</p>
       <div class="cta">
-        <a class="btn btn-ink" href="#/wall">Try it on the Wall</a>
-        <a class="btn" href="#/try">Try it without a wallet</a>
+        <a class="btn btn-ink" href="#/try">Judge a practice case</a>
+        <a class="btn" href="https://youtu.be/WS7jH8enPMU" target="_blank" rel="noopener">Watch the demo (3 min)</a>
       </div>
-      <p class="muted small" style="margin-top:.8rem">Building a Gno app? <a href="#/build">Plug Shura in with three calls →</a></p>
+      <p class="muted small" style="margin-top:.8rem">No wallet, no sign-up. Have a wallet already? <a href="#/wall">Post on the Wall →</a></p>
+      <p class="muted small" style="margin-top:.2rem">Building a Gno app? <a href="#/build">Plug Shura in with three calls →</a></p>
     </div>
     <div>
-      <div class="live-label"><span class="live-dot"></span>${live ? (ov.waiting.length ? "Live: waiting for a vote right now" : "Live: the latest decision") : "Live on " + esc(net().label)}</div>
+      <div class="live-label"><span class="live-dot"></span>${live ? `Live on ${esc(net().label)}: ${ov.waiting.length ? "waiting for a vote right now" : "the latest decision"}` : "Live on " + esc(net().label)}</div>
       ${live ? caseCard(live) : `<div class="file" data-tab="No cases yet"><p>The room is quiet. <a href="#/wall">Write on the Wall</a> and see what happens when someone reports it.</p></div>`}
     </div>
   </section>
@@ -301,6 +302,28 @@ async function pageHome() {
         <span>Issue #3020 on the Gno repo asked for a reusable moderation system. It went quiet and was closed automatically as stale in August 2025. Nobody built it.</span>
       </a>
     </div>
+    <table class="versus">
+      <thead><tr><th></th><th>boards2 today</th><th>With Shura</th></tr></thead>
+      <tbody>
+        <tr><th>Who decides?</th><td>One flag is enough, by default</td><td>Several members must agree (a Solo room says publicly that it is one person)</td></tr>
+        <tr><th>Can the author appeal?</th><td>No dispute process yet</td><td>Yes, to people who didn't judge it the first time</td></tr>
+        <tr><th>Can a hidden post come back?</th><td>Not yet</td><td>Yes, if the appeal wins*</td></tr>
+      </tbody>
+    </table>
+    <p class="small versus-note">*In apps that ask Shura what to show, like the Wall. boards2 itself can't un-hide a thread yet, even with our adapter.</p>
+  </section>
+
+  <section class="story">
+    <h2>How it works, in four steps</h2>
+    <div class="story-grid">
+      <div class="chapters">
+        <div class="ch on" data-step="0"><span class="n">1</span><h3>You post something.</h3><p>It's yours, it's public, it's on-chain.</p><div class="mini">${storyCard(0, sample)}</div></div>
+        <div class="ch" data-step="1"><span class="n">2</span><h3>Someone reports it.</h3><p>A report opens a public case and cites one of the room's written rules. Your post stays up while the room looks.</p><div class="mini">${storyCard(1, sample)}</div></div>
+        <div class="ch" data-step="2"><span class="n">3</span><h3>The room decides together.</h3><p>Members vote hide or keep, each with a public note. It takes matching votes. Nobody judges their own content, or a report they made.</p><div class="mini">${storyCard(2, sample)}</div></div>
+        <div class="ch" data-step="3"><span class="n">4</span><h3>You appeal, to fresh eyes.</h3><p>Whoever voted the first time can't vote on your appeal. If you win, your post comes back, and it counts on the record of those who hid it.</p><div class="mini">${storyCard(3, sample)}</div></div>
+      </div>
+      <div class="stage" aria-hidden="true">${storyCard(0, sample)}</div>
+    </div>
   </section>
 
   <section class="section">
@@ -310,19 +333,6 @@ async function pageHome() {
       <div><h3>If you post</h3><p>Your post can't vanish on one person's click. You see the case, the rule it supposedly broke, and every vote. You can reply, and appeal once to people who didn't judge it the first time.</p></div>
       <div><h3>If you run a community</h3><p>Start alone (Solo), add a council, then open it to everyone. Write your rules once; every report must cite one. Your room publishes a live record of every decision.</p></div>
       <div><h3>If you build an app</h3><p>Three calls: <code>Flag</code>, <code>IsHidden</code>, <code>Notice</code>. No moderation code of your own. There's a ready adapter for boards2, Gno.land's forum.</p></div>
-    </div>
-  </section>
-
-  <section class="story">
-    <h2>With Shura</h2>
-    <div class="story-grid">
-      <div class="chapters">
-        <div class="ch on" data-step="0"><span class="n">1</span><h3>You post something.</h3><p>It's yours, it's public, it's on-chain.</p><div class="mini">${storyCard(0, sample)}</div></div>
-        <div class="ch" data-step="1"><span class="n">2</span><h3>Someone reports it.</h3><p>A report opens a public case and cites one of the room's written rules. Your post stays up while the room looks.</p><div class="mini">${storyCard(1, sample)}</div></div>
-        <div class="ch" data-step="2"><span class="n">3</span><h3>The room decides together.</h3><p>Members vote hide or keep, each with a public note. It takes matching votes. Nobody judges their own content, or a report they made.</p><div class="mini">${storyCard(2, sample)}</div></div>
-        <div class="ch" data-step="3"><span class="n">4</span><h3>You appeal, to fresh eyes.</h3><p>Whoever voted the first time can't vote on your appeal. If you win, your post comes back, and it counts on the record of those who hid it.</p><div class="mini">${storyCard(3, sample)}</div></div>
-      </div>
-      <div class="stage" aria-hidden="true">${storyCard(0, sample)}</div>
     </div>
   </section>
 
@@ -397,10 +407,10 @@ if shura.IsHidden("tavern", myPath, id) {
 function storyCard(step, post) {
   const s = ["", "Open", "Hidden", "Restored"][step];
   const c = { needed: 2, hide: step >= 2 ? 2 : 0, keep: 0, restore: step === 3 ? 2 : 0, uphold: 0, status: step === 3 ? "Restored" : "Open" };
-  return `<div class="file" data-tab="${step === 0 ? "On the Wall" : "Case #1 · tavern"}">
+  return `<div class="file" data-tab="${step === 0 ? "Example post" : "Example case"}">
     ${s ? stamp(s, "press") : ""}
-    <div class="quote ${step === 2 ? "gone" : ""}">${step === 2 ? "Hidden by the tavern room after a vote. The author can appeal." : esc(post.text)}</div>
-    ${step === 1 ? `<div class="meta">Breaks rule 2: Be kind · “Too harsh”</div>` : ""}
+    <div class="quote ${step === 2 ? "gone" : ""}">${step === 2 ? "Hidden by the room after a vote. The author can appeal." : esc(post.text)}</div>
+    ${step === 1 ? `<div class="meta">Reported under rule 2, Be kind: “Rude to the team”</div>` : ""}
     ${step >= 1 ? seats(c) : `<div class="meta">${post.author ? "by " + addr(post.author) : "by you"} · just now</div>`}
   </div>`;
 }

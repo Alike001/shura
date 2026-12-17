@@ -2,7 +2,7 @@
 
 **No one decides alone.** Community moderation that any Gno.land app can plug in.
 
-On most apps, one person can make your post disappear and you can't appeal. With Shura, a report opens a **public case**, a room of members **decides together** against written rules, and the author can **appeal** to people who didn't judge the first time. Nothing is ever deleted, and no money is involved. *Shura* is Arabic for "decision by consultation".
+On most apps, one person can make your post disappear and you can't appeal. With Shura, a report opens a **public case**, a room of members **decides together** against written rules, and the author can **appeal** to people who didn't judge the first time. Nothing is ever deleted, and there are no tokens or stakes, only the normal network cost of a transaction. *Shura* is Arabic for "decision by consultation".
 
 | | Link |
 |---|---|
@@ -19,9 +19,12 @@ On most apps, one person can make your post disappear and you can't appeal. With
 
 **No wallet:** open [Practice](https://shura-xi.vercel.app/#/try). You report a scam post, vote on it as a member, appeal it as the author, and watch a fresh panel decide. Nothing is sent to the chain.
 
-**With a wallet** ([3-minute setup](https://shura-xi.vercel.app/#/start): install Adena, get free test GNOT from [faucet.gno.land](https://faucet.gno.land) on Onyx):
+**With a wallet.** The same Shura runs on both networks; pick one in the menu at the top of the web app:
 
-1. Open the [web app](https://shura-xi.vercel.app/) and click **Connect Adena**.
+- **Testnet, free:** open [the web app on the testnet](https://shura-xi.vercel.app/?net=testnet#/start) and get free GNOT from [faucet.gno.land](https://faucet.gno.land) (choose Onyx).
+- **Mainnet:** open [the web app](https://shura-xi.vercel.app/). Actions use real GNOT. In our runs most cost well under 1 GNOT and opening a case about 1 GNOT, mostly a storage deposit.
+
+1. Install [Adena](https://www.adena.app/), refresh the page and click **Connect Adena** ([setup guide](https://shura-xi.vercel.app/#/start)).
 2. Open **The room** and click **Join tavern** (one approval).
 3. Open a case marked *Under review*, pick **Hide it** or **Keep it**, add a note, and **Cast vote**. The page updates by itself and links your transaction on GnoScan.
 4. On a case marked *Appeal*, vote again if you didn't judge it the first time.
@@ -61,7 +64,11 @@ On Gno.land today, one person decides what disappears, and nobody can appeal.
 - **[gnolang/gno#3020](https://github.com/gnolang/gno/issues/3020)** (moul): *"most Gno contracts can easily incorporate a swappable moderation system that may start with their authors as the admins and then switch to a DAO."* It was closed automatically as stale in August 2025, unbuilt.
 - **[gnolang/gno#5799](https://github.com/gnolang/gno/issues/5799)** (Project Areas, Leaders & Hot Topics, open) lists content moderation in the UX area.
 
-Every realm with user content either has no moderation or reinvents a one-admin delete button.
+| | boards2 today | With Shura |
+|---|---|---|
+| Who decides? | One flag is enough, by default | Several members must agree (a Solo room says publicly that it is one person) |
+| Can the author appeal? | No dispute process yet | Yes, once, to people who didn't judge the first time |
+| Can a hidden post come back? | Not yet | Yes, if the appeal wins, in apps that ask Shura what to show (boards2 itself can't un-hide yet, even with our adapter) |
 
 ## What Shura does
 
@@ -133,10 +140,10 @@ func main(cur realm) {
 
 | gnoweb page | Path |
 |---|---|
-| Home: cases waiting for a vote, rooms, start a room | `/r/.../shura` |
-| Room: rules, live transparency report, cases, members and report cards, history, join | `/r/.../shura:room/tavern` |
-| Case: what was reported, votes with notes, appeal, timeline | `/r/.../shura:case/1` |
-| Integration guide | `/r/.../shura:guide` |
+| Home: cases waiting for a vote, rooms, start a room | `/r/.../shura/v2` |
+| Room: rules, live transparency report, cases, members and report cards, history, join | `/r/.../shura/v2:room/tavern` |
+| Case: what was reported, votes with notes, appeal, timeline | `/r/.../shura/v2:case/1` |
+| Integration guide | `/r/.../shura/v2:guide` |
 
 ## Read API (JSON)
 
