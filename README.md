@@ -58,10 +58,12 @@ Signed with Adena on the live site by the builder (`g1q48jctr3dq9u5jj3x42yzy8hdl
 |---|---|---|---|
 | Mainnet | Joined the tavern room | 2345664 | [`e09e2fea7392…`](https://gnoscan.io/transactions/details?txhash=e09e2fea73921584e74eb6d6c701abc2225624ee56d6b862e39e1801719de544&chainId=gnoland-1) |
 | Mainnet | Voted to hide on case #4 | 2345679 | [`01cc2e45f33a…`](https://gnoscan.io/transactions/details?txhash=01cc2e45f33a1d585703ba0f5ac916eabca38932f7bad0212049178534ed4111&chainId=gnoland-1) |
+| Mainnet | Cast the deciding vote on case #3, on camera for the demo video. The post was hidden by 2 of 2 votes | 2346815 | [`99bb86356392…`](https://gnoscan.io/transactions/details?txhash=99bb86356392695d30e7170206bc0e79c7910802f57d6e9d394ca0683e45b70b&chainId=gnoland-1) |
 | Testnet | Cast the second vote on case #3, which hid the post | 1921825 | [`6592fa69d4a2…`](https://gnoscan.io/transactions/details?txhash=6592fa69d4a24f9a5823b9daf9e9d80196910c22f265d4e00990db641df1bf7d&chainId=onyx-1) |
 | Testnet | Voted on the appeal of case #1 | 1921859 | [`b68333255fd9…`](https://gnoscan.io/transactions/details?txhash=b68333255fd9e2d6378874646c5a29feb2ac9e3568baccb2db7a719be180599c&chainId=onyx-1) |
 | Testnet | Posted on the Wall | 1921877 | [`faf9d4156405…`](https://gnoscan.io/transactions/details?txhash=faf9d4156405cbe8bd1d0e7e10f7c2a3f4c3c019d635b079eca890cb054ced34&chainId=onyx-1) |
 | Testnet | Reported a post, which opened case #5. The app then refused to let the reporter judge it | 1921892 | [`2de8ec4a2825…`](https://gnoscan.io/transactions/details?txhash=2de8ec4a2825abe0f26de197112b688eb87a4c14868776ed7cc28f1f0a4af165&chainId=onyx-1) |
+| Testnet | Appealed case #6 after the builder's own post was hidden. The app then refused to let the author judge it | 1922597 | [`cb16fe5761d0…`](https://gnoscan.io/transactions/details?txhash=cb16fe5761d0b710687e6e405996aac0d754c29ebcc53672fae3dcb78bb20fdb&chainId=onyx-1) |
 
 All our transactions, including the scripted ones: [mainnet](docs/EVIDENCE-MAINNET.md) · [testnet](docs/EVIDENCE.md).
 
