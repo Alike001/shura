@@ -18,7 +18,7 @@ Mainnet realm or package path: gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2f
 - Demo video: https://youtu.be/WS7jH8enPMU
 - The Wall, an app that uses Shura: https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall
 - Docs, 12 pages: https://shura-xi.vercel.app/#/docs
-- Every mainnet demo transaction, with GnoScan links: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE-MAINNET.md
+- Every mainnet transaction our team made, with GnoScan links: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE-MAINNET.md
 - Code: https://github.com/Alike001/shura
 - Testnet, same version: https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2
 
@@ -57,5 +57,5 @@ Hidden is never deleted: the app shows a notice that links to the case.
 
 ## Honest notes
 
-- The first cases come from our team's four demo accounts, to show every state of a case. They are not users and we don't count them.
+- The first cases come from our team's accounts, to show every state of a case. They are not users and we don't count them.
 - No tokens, no stakes, no betting.

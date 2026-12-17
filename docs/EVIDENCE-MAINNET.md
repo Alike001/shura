@@ -1,6 +1,6 @@
 # On-chain evidence (gnoland-1)
 
-Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2` (and its Wall app) by our team's demo accounts to show each state a case can be in. They are not users. Click a hash to see it on GnoScan.
+Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2` (and its Wall app) by our team: four demo accounts run from a script, and `ali (Adena)`, the builder testing by hand in the web app. They are not users. Click a hash to see it on GnoScan.
 
 | # | Account | Call | Arguments | Block | Transaction |
 |---|---|---|---|---|---|
@@ -32,3 +32,5 @@ Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv
 | 26 | alice | `Join` | builders  | 2328766 | [`048457d7c78f…`](https://gnoscan.io/transactions/details?txhash=048457d7c78f7b6ba76e5f044d6b25a07f2f500e4a235d1b69c407df7285ff0c&chainId=gnoland-1) |
 | 27 | bob | `Join` | builders  | 2328767 | [`3789d7630627…`](https://gnoscan.io/transactions/details?txhash=3789d763062782d10f747385681e9673bfadb8e7c5053749264665a1c1df87dc&chainId=gnoland-1) |
 | 28 | carol | `Vouch` | builders g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul  | 2328768 | [`6a170b8d0166…`](https://gnoscan.io/transactions/details?txhash=6a170b8d0166b596864a83cc276e20bf76366d4d6dba7b871767eaa5fd1d2ff8&chainId=gnoland-1) |
+| 29 | ali (Adena) | `Join` | tavern  | 2345664 | [`e09e2fea7392…`](https://gnoscan.io/transactions/details?txhash=e09e2fea73921584e74eb6d6c701abc2225624ee56d6b862e39e1801719de544&chainId=gnoland-1) |
+| 30 | ali (Adena) | `Vote` | tavern 4 hide  | 2345679 | [`01cc2e45f33a…`](https://gnoscan.io/transactions/details?txhash=01cc2e45f33a1d585703ba0f5ac916eabca38932f7bad0212049178534ed4111&chainId=gnoland-1) |

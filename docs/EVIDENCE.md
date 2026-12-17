@@ -1,6 +1,6 @@
 # On-chain evidence (onyx-1)
 
-Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2` (and its Wall app) by our team's demo accounts to show each state a case can be in. They are not users. Click a hash to see it on GnoScan.
+Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2` (and its Wall app) by our team: four demo accounts run from a script, and `ali (Adena)`, the builder testing by hand in the web app. They are not users. Click a hash to see it on GnoScan.
 
 | # | Account | Call | Arguments | Block | Transaction |
 |---|---|---|---|---|---|
@@ -32,3 +32,10 @@ Every transaction below was sent to `gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv
 | 26 | alice | `Join` | builders  | 1872701 | [`9f236ddedde4…`](https://gnoscan.io/transactions/details?txhash=9f236ddedde45533da877d5e16e10d3efd7daef6fcc44183cc7ce7c86aa3f842&chainId=onyx-1) |
 | 27 | bob | `Join` | builders  | 1872702 | [`4cbe879bc435…`](https://gnoscan.io/transactions/details?txhash=4cbe879bc4354ef52d0da534033350126e8ea3be6b70cc781c6600f29063b4dd&chainId=onyx-1) |
 | 28 | carol | `Vouch` | builders g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul  | 1872703 | [`36ea01b33a15…`](https://gnoscan.io/transactions/details?txhash=36ea01b33a15f1fdcfc9b5ede5261d5e8f1415eeae226fd5cd7f8417834d14e4&chainId=onyx-1) |
+| 29 | ali (Adena) | `Vote` | tavern 3 hide  | 1921825 | [`6592fa69d4a2…`](https://gnoscan.io/transactions/details?txhash=6592fa69d4a24f9a5823b9daf9e9d80196910c22f265d4e00990db641df1bf7d&chainId=onyx-1) |
+| 30 | ali (Adena) | `Vote` | tavern 1 uphold  | 1921859 | [`b68333255fd9…`](https://gnoscan.io/transactions/details?txhash=b68333255fd9e2d6378874646c5a29feb2ac9e3568baccb2db7a719be180599c&chainId=onyx-1) |
+| 31 | ali (Adena) | `Post` | Hello I want to buy an account.  | 1921877 | [`faf9d4156405…`](https://gnoscan.io/transactions/details?txhash=faf9d4156405cbe8bd1d0e7e10f7c2a3f4c3c019d635b079eca890cb054ced34&chainId=onyx-1) |
+| 32 | ali (Adena) | `Report` | 3 4 testing  | 1921892 | [`2de8ec4a2825…`](https://gnoscan.io/transactions/details?txhash=2de8ec4a2825abe0f26de197112b688eb87a4c14868776ed7cc28f1f0a4af165&chainId=onyx-1) |
+| 33 | dave | `Report` | 8 3 Asking to buy an account  | 1922174 | [`393fc725f5e5…`](https://gnoscan.io/transactions/details?txhash=393fc725f5e52c39635477ff8bea9352ec3c38853b5ef53410909697308b3026&chainId=onyx-1) |
+| 34 | bob | `Vote` | tavern 6 hide Buying accounts breaks rule 3, same as selling  | 1922175 | [`7df545ce6dd6…`](https://gnoscan.io/transactions/details?txhash=7df545ce6dd6063efd2a72c95cda02b30547a15e02dae88017d577051fe90e3f&chainId=onyx-1) |
+| 35 | alice | `Vote` | tavern 6 hide Same ruling as case 3  | 1922177 | [`627578c851dc…`](https://gnoscan.io/transactions/details?txhash=627578c851dc9207c1f86d1742655a2582f4ac4e450b8855bad121f9c963d9c4&chainId=onyx-1) |

@@ -9,7 +9,7 @@ def hexhash(h):
     except Exception: return h
 names = {"g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul": "alice"}
 out = [f"# On-chain evidence ({chain})", "",
-       f"Every transaction below was sent to `{core}` (and its Wall app) by our team's demo accounts to show each state a case can be in. They are not users. Click a hash to see it on GnoScan.", "",
+       f"Every transaction below was sent to `{core}` (and its Wall app) by our team: four demo accounts run from a script, and `ali (Adena)`, the builder testing by hand in the web app. They are not users. Click a hash to see it on GnoScan.", "",
        "| # | Account | Call | Arguments | Block | Transaction |", "|---|---|---|---|---|---|"]
 for i, (acct, fn, args, height, h) in enumerate(rows, 1):
     x = hexhash(h)

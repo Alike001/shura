@@ -364,7 +364,7 @@ async function pageHome() {
         <li class="ok">Live on Gno.land <b>mainnet</b> and testnet, same version: the Shura contract and the Wall demo app. <a href="#/try">Try a practice case</a> with no wallet.</li>
         <li class="ok">Working today: rooms, written rules, reports, votes, appeals, author replies, live room records, a JSON API.</li>
         <li class="ok">The boards2 adapter is tested against boards2's real code. Turning it on for the official forum is up to its owners.</li>
-                <li class="wip">The first cases on the Wall come from our team's four demo accounts, so you can see every state. They are not users.</li>
+                <li class="wip">The first cases on the Wall come from our team's accounts, so you can see every state. They are not users.</li>
         <li class="ok">Open rooms can require vouches from members before a newcomer votes, which makes it harder for one person to vote with many accounts. Every case shows precedent: how the room ruled before under the same rule.</li>
       </ul>
     </div>

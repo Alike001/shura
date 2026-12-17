@@ -11,7 +11,7 @@ description: Check every claim yourself.
 |---|---|
 | **Shura v2 on mainnet** | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
 | Shura v2 on the testnet | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
-| The Wall, an app that uses it | [`.../shura/v2/wall`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
+| The Wall, an app that uses it | [`.../shura/v2/wall`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
 | Passed GPAS on both | `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.gno.land:443` (or the testnet RPC) returns `"status":"live"` |
 
 ## Every state of a case, live
@@ -20,13 +20,14 @@ description: Check every claim yourself.
 |---|---|
 | Hidden by 2 votes, then appealed by its author | [Case #1](#/case/1) |
 | Reported, and the room kept it | [Case #2](#/case/2) |
-| Under review | [Case #3](#/case/3) |
 | Under review, with **precedent** from case #1 | [Case #4](#/case/4) |
 | A room with **vouching**: bob waits for a vouch, alice was vouched by carol | [builders](#/room/builders) |
 
 ## Every transaction
 
-All 28 demo transactions (joins, posts, reports, votes, an appeal, a vouched room) are listed with their block and a GnoScan link for [mainnet](https://github.com/Alike001/shura/blob/main/docs/EVIDENCE-MAINNET.md) and [testnet](https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md).
+Every transaction our team made (joins, posts, reports, votes, an appeal, a vouched room) is listed with their block and a GnoScan link for [mainnet](https://github.com/Alike001/shura/blob/main/docs/EVIDENCE-MAINNET.md) and [testnet](https://github.com/Alike001/shura/blob/main/docs/EVIDENCE.md).
+
+Some were run from a script with four demo accounts. The ones marked `ali (Adena)` were signed by hand in this web app by the builder. None of these accounts count as users.
 
 ## Tests
 
