@@ -5,7 +5,7 @@ Name: **Shura** (Arabic: decision by consultation), chosen by Ali 2026-12-15. Ta
 
 ## 1. The problem (cited, not assumed)
 
-On Gno.land today, **one person decides what disappears**, and nobody can appeal.
+On Gno.land's official forum, **one flag hides a post by default**, and the author has no way to dispute it yet.
 
 | Evidence | Source |
 |---|---|

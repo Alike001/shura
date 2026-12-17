@@ -15,7 +15,7 @@ Mainnet realm or package path: gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2f
 **Try it in 60 seconds, no wallet:** https://shura-xi.vercel.app/#/try
 
 - Web app (live on mainnet): https://shura-xi.vercel.app
-- Demo video: https://youtu.be/WS7jH8enPMU
+- Demo video: https://youtu.be/XZRktTbuE3g
 - The Wall, an app that uses Shura: https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall
 - Docs, 12 pages: https://shura-xi.vercel.app/#/docs
 - Every mainnet transaction our team made, with GnoScan links: https://github.com/Alike001/shura/blob/main/docs/EVIDENCE-MAINNET.md

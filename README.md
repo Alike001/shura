@@ -13,7 +13,7 @@ On most apps, one person can make your post disappear and you can't appeal. With
 | Live on Onyx testnet (same version) | [`gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2`](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) |
 | Demo app that uses it (the Wall) | [mainnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) · [testnet](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall) |
 | Every demo transaction, with GnoScan links | [mainnet](docs/EVIDENCE-MAINNET.md) · [testnet](docs/EVIDENCE.md) |
-| **Demo video** (3 min) | https://youtu.be/WS7jH8enPMU |
+| **Demo video** (2 min) | https://youtu.be/XZRktTbuE3g |
 
 ## Try it in 60 seconds
 
@@ -32,49 +32,9 @@ On most apps, one person can make your post disappear and you can't appeal. With
 
 **What to look for:** the case page shows who reported, which rule, every vote with its note, the appeal, **precedent** (how the room ruled before under the same rule) and a docket with block heights. The room page shows the rules, a live transparency report, and every member's record. The `builders` room requires a **vouch** before newcomers vote.
 
-## Evidence: check every claim yourself
-
-| Claim | Where to check |
-|---|---|
-| It is deployed and passed GPAS on **mainnet** and testnet | [mainnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · [testnet](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.gno.land:443` returns `"status":"live"` |
-| A real app uses it | [The Wall](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
-| A case under review, waiting for votes | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4) |
-| A post hidden by 2 votes, then appealed by its author | [Case #1](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/1): the appeal waits for 2 members who did not vote the first time |
-| A report the room rejected | [Case #2](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/2) |
-| Rooms publish rules and a live transparency report | [The tavern room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/tavern) |
-| Apps can read everything as JSON | [`api/overview`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview), [`api/room/tavern`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/room/tavern), [`api/case/1`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/case/1) |
-| It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
-| It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
-| Every transaction we made is real and on-chain | [`docs/EVIDENCE-MAINNET.md`](docs/EVIDENCE-MAINNET.md) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md) (testnet): each call, its block and a GnoScan link |
-| Precedent works | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
-| Vouching works | [The builders room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
-| The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
-
-### Tested by hand in the web app
-
-Signed with Adena on the live site by the builder (`g1q48jctr3dq9u5jj3x42yzy8hdlhnvkyx34xk7l`), on Dec 17, 2026:
-
-| Network | What happened | Block | Transaction |
-|---|---|---|---|
-| Mainnet | Joined the tavern room | 2345664 | [`e09e2fea7392…`](https://gnoscan.io/transactions/details?txhash=e09e2fea73921584e74eb6d6c701abc2225624ee56d6b862e39e1801719de544&chainId=gnoland-1) |
-| Mainnet | Voted to hide on case #4 | 2345679 | [`01cc2e45f33a…`](https://gnoscan.io/transactions/details?txhash=01cc2e45f33a1d585703ba0f5ac916eabca38932f7bad0212049178534ed4111&chainId=gnoland-1) |
-| Mainnet | Cast the deciding vote on case #3, on camera for the demo video. The post was hidden by 2 of 2 votes | 2346815 | [`99bb86356392…`](https://gnoscan.io/transactions/details?txhash=99bb86356392695d30e7170206bc0e79c7910802f57d6e9d394ca0683e45b70b&chainId=gnoland-1) |
-| Testnet | Cast the second vote on case #3, which hid the post | 1921825 | [`6592fa69d4a2…`](https://gnoscan.io/transactions/details?txhash=6592fa69d4a24f9a5823b9daf9e9d80196910c22f265d4e00990db641df1bf7d&chainId=onyx-1) |
-| Testnet | Voted on the appeal of case #1 | 1921859 | [`b68333255fd9…`](https://gnoscan.io/transactions/details?txhash=b68333255fd9e2d6378874646c5a29feb2ac9e3568baccb2db7a719be180599c&chainId=onyx-1) |
-| Testnet | Posted on the Wall | 1921877 | [`faf9d4156405…`](https://gnoscan.io/transactions/details?txhash=faf9d4156405cbe8bd1d0e7e10f7c2a3f4c3c019d635b079eca890cb054ced34&chainId=onyx-1) |
-| Testnet | Reported a post, which opened case #5. The app then refused to let the reporter judge it | 1921892 | [`2de8ec4a2825…`](https://gnoscan.io/transactions/details?txhash=2de8ec4a2825abe0f26de197112b688eb87a4c14868776ed7cc28f1f0a4af165&chainId=onyx-1) |
-| Testnet | Appealed case #6 after the builder's own post was hidden. The app then refused to let the author judge it | 1922597 | [`cb16fe5761d0…`](https://gnoscan.io/transactions/details?txhash=cb16fe5761d0b710687e6e405996aac0d754c29ebcc53672fae3dcb78bb20fdb&chainId=onyx-1) |
-
-All our transactions, including the scripted ones: [mainnet](docs/EVIDENCE-MAINNET.md) · [testnet](docs/EVIDENCE.md).
-
-**Who made the first cases.** The first posts and cases on the Wall, on mainnet and testnet, were made by our team: four demo accounts, plus the builder's own wallet above, to show every state a case can be in. They are not users and we will not count them as users:
-`g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul` (alice), `g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79` (bob), `g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs` (carol), `g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6` (dave). The script is [`scripts/seed-demo.sh`](scripts/seed-demo.sh).
-
-![Landing page](docs/screens/web-home.png)
-
 ## The problem
 
-On Gno.land today, one person decides what disappears, and nobody can appeal.
+On Gno.land's official forum, one flag hides a post by default, and the author has no way to dispute it yet.
 
 - **boards2**, Gno.land's official forum. Its [README](https://github.com/gnolang/gno/blob/master/examples/gno.land/r/gnoland/boards2/v0/README.md#flagging): *"By default the threshold is of a single flag"*; *"Right now is not possible to show the content of a thread or comment that has been hidden because of moderation, but future Boards2 versions might implement a way to handle moderation disputes"*. Board admins can raise the threshold, but nothing can be restored and there is no dispute process.
 - **The founder's [Manifesto](https://github.com/gnolang/gno/blob/master/docs/MANIFESTO.md)**, in its section on proof-of-human, reputation and moderation: *"This is where I see the greatest need for more Gno code innovation for Gno.land"*. It asks for moderation primitives that realms can import and combine, with no single mandated system.
@@ -111,6 +71,46 @@ Rules enforced in code, each covered by a test:
 | Each member has a public report card, including hide votes later overturned on appeal. | The moderators are watched too. |
 
 No tokens, no stakes, no money: moderation never touches funds.
+
+## Evidence: check every claim yourself
+
+| Claim | Where to check |
+|---|---|
+| It is deployed and passed GPAS on **mainnet** and testnet | [mainnet](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · [testnet](https://onyx.testnets.gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2) · `gnokey query vm/qpkgmeta_json -data gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2 -remote https://rpc.gno.land:443` returns `"status":"live"` |
+| An app already uses it | [The Wall, our demo app](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2/wall): every report calls `shura.Flag`, every hidden post shows `shura.Notice` |
+| A case under review, waiting for votes | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4) |
+| A post hidden by 2 votes, then appealed by its author | [Case #1](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/1): the appeal waits for 2 members who did not vote the first time |
+| A report the room rejected | [Case #2](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/2) |
+| Rooms publish rules and a live transparency report | [The tavern room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/tavern) |
+| Apps can read everything as JSON | [`api/overview`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/overview), [`api/room/tavern`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/room/tavern), [`api/case/1`](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:api/case/1) |
+| It works with boards2's real code | `gno/shura/filetests/z10_boards2_filetest.gno` runs the real boards2 realm: a flag opens a case, 1 vote does nothing, 2 votes hide the thread |
+| It holds up across separate transactions | [`docs/spike/`](docs/spike/): a boards2 flag held by Shura across blocks on a live node |
+| Every transaction we made is real and on-chain | [`docs/EVIDENCE-MAINNET.md`](docs/EVIDENCE-MAINNET.md) and [`docs/EVIDENCE.md`](docs/EVIDENCE.md) (testnet): each call, its block and a GnoScan link |
+| Precedent works | [Case #4](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:case/4): a second scam under rule 1 shows how the room ruled on case #1 |
+| Vouching works | [The builders room](https://gno.land/r/g1ahmzlnup9fmmcsk9ajy4xxm69teasv6jkq2fcw/shura/v2:room/builders): bob joined but cannot vote until a member vouches; alice was vouched by carol |
+| The fairness rules are enforced, not promised | 17 filetests, below: authors and reporters can't vote, nobody votes twice, appeals go to fresh judges and need the full quorum, rooms never move back, Open rooms freeze their rules, newcomers without vouches cannot vote, precedent counts only earlier cases under the same rule |
+
+### Tested by hand in the web app
+
+Signed with Adena on the live site by the builder (`g1q48jctr3dq9u5jj3x42yzy8hdlhnvkyx34xk7l`), on Dec 17, 2026:
+
+| Network | What happened | Block | Transaction |
+|---|---|---|---|
+| Mainnet | Joined the tavern room | 2345664 | [`e09e2fea7392…`](https://gnoscan.io/transactions/details?txhash=e09e2fea73921584e74eb6d6c701abc2225624ee56d6b862e39e1801719de544&chainId=gnoland-1) |
+| Mainnet | Voted to hide on case #4 | 2345679 | [`01cc2e45f33a…`](https://gnoscan.io/transactions/details?txhash=01cc2e45f33a1d585703ba0f5ac916eabca38932f7bad0212049178534ed4111&chainId=gnoland-1) |
+| Mainnet | Cast the deciding vote on case #3, on camera for the demo video. The post was hidden by 2 of 2 votes | 2346815 | [`99bb86356392…`](https://gnoscan.io/transactions/details?txhash=99bb86356392695d30e7170206bc0e79c7910802f57d6e9d394ca0683e45b70b&chainId=gnoland-1) |
+| Testnet | Cast the second vote on case #3, which hid the post | 1921825 | [`6592fa69d4a2…`](https://gnoscan.io/transactions/details?txhash=6592fa69d4a24f9a5823b9daf9e9d80196910c22f265d4e00990db641df1bf7d&chainId=onyx-1) |
+| Testnet | Voted on the appeal of case #1 | 1921859 | [`b68333255fd9…`](https://gnoscan.io/transactions/details?txhash=b68333255fd9e2d6378874646c5a29feb2ac9e3568baccb2db7a719be180599c&chainId=onyx-1) |
+| Testnet | Posted on the Wall | 1921877 | [`faf9d4156405…`](https://gnoscan.io/transactions/details?txhash=faf9d4156405cbe8bd1d0e7e10f7c2a3f4c3c019d635b079eca890cb054ced34&chainId=onyx-1) |
+| Testnet | Reported a post, which opened case #5. The app then refused to let the reporter judge it | 1921892 | [`2de8ec4a2825…`](https://gnoscan.io/transactions/details?txhash=2de8ec4a2825abe0f26de197112b688eb87a4c14868776ed7cc28f1f0a4af165&chainId=onyx-1) |
+| Testnet | Appealed case #6 after the builder's own post was hidden. The app then refused to let the author judge it | 1922597 | [`cb16fe5761d0…`](https://gnoscan.io/transactions/details?txhash=cb16fe5761d0b710687e6e405996aac0d754c29ebcc53672fae3dcb78bb20fdb&chainId=onyx-1) |
+
+All our transactions, including the scripted ones: [mainnet](docs/EVIDENCE-MAINNET.md) · [testnet](docs/EVIDENCE.md).
+
+**Who made the first cases.** The first posts and cases on the Wall, on mainnet and testnet, were made by our team: four demo accounts, plus the builder's own wallet above, to show every state a case can be in. They are not users and we will not count them as users:
+`g1c6wnme7rppuzajv6pelx6qydyfv9l45s76lcul` (alice), `g1x0nu6nfu0upya7uwvh2jjruyd9s2px8u88jr79` (bob), `g1u4nyhlacyj6m5dggpm5s7g7jy8pu6e453c7jhs` (carol), `g1v6d58uxayr4t34nhz6eqptrkrpgsw2acg5czx6` (dave). The script is [`scripts/seed-demo.sh`](scripts/seed-demo.sh).
+
+![Landing page](docs/screens/web-home.png)
 
 ## Plug it into your app
 
@@ -151,7 +151,7 @@ func main(cur realm) {
 
 **The web app** ([shura-xi.vercel.app](https://shura-xi.vercel.app/)) is one static page: no install, no build step, no server. It reads the chain directly through the public RPC and the realm's JSON API, and signs with Adena. Every case is a case file with a stamp (red *hidden*, green *kept*, amber *under review*), the votes fill **council seats**, and every step is on a **docket**.
 
-![The web app](docs/screens/web-home.png)
+![A case page](docs/screens/web-case.png)
 
 **gno.land itself** is the fallback: the realm renders its own pages, and voting, appealing, replying and posting are forms on those pages. Without Adena, the web app opens gno.land's form for the same action.
 

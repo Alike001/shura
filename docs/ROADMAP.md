@@ -2,11 +2,11 @@
 
 Each item answers a problem we found in Gno.land's own code, issues or docs. Shipped items move to the README.
 
-## Before judging (by Dec 18, 2026)
-1. **Mainnet.** Shura v1 and the Wall on gnoland-1, same paths as testnet, linked at the top of the DoraHacks build.
-2. ~~**Precedent.**~~ Shipped: every case shows earlier decisions under the same rule (`precedent` in `api/case/<id>`).
-3. **Share a case.** Every case has a clean link and a one-line summary built for X and Discord, so a decision can be discussed where people already are.
-4. **Demo video.** A 2-minute walk-through: the problem in Gno.land's own words, one report from post to appeal, three lines to plug it into an app.
+## Shipped before judging (by Dec 18, 2026)
+1. ~~**Mainnet.**~~ Shura v2 and the Wall are live on gnoland-1, the same version as the testnet.
+2. ~~**Precedent.**~~ Every case shows earlier decisions under the same rule (`precedent` in `api/case/<id>`).
+3. ~~**Share a case.**~~ Every case has Post on X and Copy link buttons. Anyone can open the link without a wallet.
+4. ~~**Demo video.**~~ [Two minutes](https://youtu.be/XZRktTbuE3g), with a real deciding vote on mainnet.
 
 ## After the hackathon (monthly releases, for the retention checkpoints)
 5. ~~**Vouched Open rooms.**~~ Shipped early: `SetVouches` (0 to 3, frozen when a room opens) and `Vouch`. Next: let a room accept vouches from another reputation realm, for the Manifesto's composable reputation.

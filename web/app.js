@@ -30,6 +30,12 @@ const wallPath = () => net().core + "/wall";
 const ROOM = "tavern";
 
 let me = null;        // connected address
+// a number of blocks as a short duration: 12m, 6h, 3d
+function span(blocks) {
+  if (!blockSecs) return "—";
+  const m = Math.max(1, Math.round((blocks * blockSecs) / 60));
+  return m < 90 ? m + "m" : m < 2880 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d";
+}
 let blockSecs = 0;    // average block time, for "x min ago"
 let headHeight = 0;
 
@@ -264,7 +270,7 @@ async function pageHome() {
   const live = ov.waiting[0] || ov.recent[0];
   const st = room ? room.stats : { cases: 0, hidden: 0, kept: 0, appeals: 0, restored: 0, avgBlocksToDecide: 0 };
   const sample = { text: "The new update is terrible. Who approved this?", author: "" }; // a made-up example, labelled as one
-  const mins = blockSecs ? Math.max(1, Math.round((st.avgBlocksToDecide * blockSecs) / 60)) : null;
+  const avg = st.cases ? span(st.avgBlocksToDecide) : "—";
 
   return `
   <section class="hero">
@@ -273,7 +279,7 @@ async function pageHome() {
       <p class="lede">On most apps, one person can make your post disappear, and you can't appeal. Shura is moderation any Gno app can plug in: a report opens a <b>public case</b>, a room of members <b>decides together</b>, and you can <b>appeal</b> to people who didn't judge the first time.</p>
       <div class="cta">
         <a class="btn btn-ink" href="#/try">Judge a practice case</a>
-        <a class="btn" href="https://youtu.be/WS7jH8enPMU" target="_blank" rel="noopener">Watch the demo (3 min)</a>
+        <a class="btn" href="https://youtu.be/XZRktTbuE3g" target="_blank" rel="noopener">Watch the demo (2 min)</a>
       </div>
       <p class="muted small" style="margin-top:.8rem">No wallet, no sign-up. Have a wallet already? <a href="#/wall">Post on the Wall →</a></p>
       <p class="muted small" style="margin-top:.2rem">Building a Gno app? <a href="#/build">Plug Shura in with three calls →</a></p>
@@ -286,7 +292,7 @@ async function pageHome() {
 
   <section class="today">
     <h2>The problem, in Gno.land's own words</h2>
-    <p>On Gno.land today, one person can decide what disappears, and there is nothing to appeal to. We didn't make this up: here is what the project's own code and documents say.</p>
+    <p>On Gno.land's official forum, one flag hides a post by default, and the author has no way to dispute it yet. We didn't make this up: here is what the project's own code and documents say.</p>
     <div class="cites">
       <a class="cite" href="https://github.com/gnolang/gno/blob/master/examples/gno.land/r/gnoland/boards2/v0/README.md#flagging" target="_blank" rel="noopener">
         <q>By default the threshold is of a single flag.</q>
@@ -299,7 +305,7 @@ async function pageHome() {
       </a>
       <a class="cite" href="https://github.com/gnolang/gno/issues/3020" target="_blank" rel="noopener">
         <q>We need one or more good specifications and implementations for a moderation DAO.</q>
-        <span>Issue #3020 on the Gno repo asked for a reusable moderation system. It went quiet and was closed automatically as stale in August 2025. Nobody built it.</span>
+        <span>Issue #3020 on the Gno repo asked for a reusable moderation system. It went quiet and was closed automatically as stale in August 2025, unbuilt.</span>
       </a>
     </div>
     <table class="versus">
@@ -343,7 +349,7 @@ async function pageHome() {
       <div><b>${st.cases}</b><span>cases in ${esc(room ? room.name : "the room")}</span></div>
       <div><b>${st.hidden}</b><span>hidden after a vote</span></div>
       <div><b>${st.kept}</b><span>reviewed and kept</span></div>
-      <div><b>${mins !== null && st.cases ? mins + "m" : "—"}</b><span>average time to decide</span></div>
+      <div><b>${avg}</b><span>average time to decide</span></div>
     </div>
     <div class="two">
       <div>
@@ -374,7 +380,7 @@ async function pageHome() {
       <details><summary>Who can vote?</summary><p>Members of the room. A Solo room is just its owner, and it says so publicly. A Council room has members the owner added. An Open room is anyone who joins. Authors and reporters never vote on their own case.</p></details>
       <details><summary>What stops a room from being unfair?</summary><p>Every vote is public, with a note. Each member has a record of how often their hide votes were overturned. Appeals need the full number of votes from people who didn't judge the first time. And a room can never go back to Solo.</p></details>
       <details><summary>Do I need tokens? Is there money involved?</summary><p>Only the normal network fee for a transaction. No staking, no betting, no rewards for voting. Moderation never touches anyone's funds.</p></details>
-      <details><summary>How is this different from a DAO vote?</summary><p>It's built for content: one case per post, rule citations, recusal, author replies, appeals, notices that apps can show. A DAO vote has none of that.</p></details>
+      <details><summary>How is this different from a DAO vote?</summary><p>It's built for content: one case per post, rule citations, recusal, author replies, appeals, notices that apps can show. A plain yes/no DAO vote isn't made for that.</p></details>
     </div>
   </section>
 
@@ -656,7 +662,7 @@ function precedentHTML(c) {
 async function pageRoom(name) {
   const r = await api("room/" + name);
   const s = r.stats;
-  const mins = blockSecs && s.cases ? Math.max(1, Math.round((s.avgBlocksToDecide * blockSecs) / 60)) + "m" : "—";
+  const mins = s.cases ? span(s.avgBlocksToDecide) : "—";
   const modeLine = { Solo: "Its owner decides alone, in public.", Council: `Members appointed by the owner. ${r.quorum} matching votes decide.`, Open: `Anyone can join. ${r.quorum} matching votes decide.` }[r.mode];
   const mine = me && r.memberList.find((m) => m.address === me);
   const isMember = !!mine;
